@@ -15,13 +15,11 @@ class CourseController extends Controller
     {
         $user = $request->user();
 
-        // Penyaringan di level query menggunakan relasi Bagian 4.3
-        $courses = (match ($user->role) {
-            'admin' => Course::query(),
-            'dosen' => $user->taughtCourses(),
-            'mahasiswa' => $user->courses(),
-            default => abort(403),
-        })->with('lecturer')->paginate(15)->withQueryString();
+        $courses = Course::query()
+            ->forUser($user)
+            ->with('lecturer')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('courses.index', compact('courses'));
     }

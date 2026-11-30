@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,16 @@ use Illuminate\Support\Facades\Storage;
 class Course extends Model
 {
     use HasFactory;
+
+    public function scopeForUser(Builder $query, User $user): Builder
+    {
+        return match ($user->role) {
+            'admin' => $query,
+            'dosen' => $query->whereIn('courses.id', $user->taughtCourses()->select('courses.id')),
+            'mahasiswa' => $query->whereIn('courses.id', $user->courses()->select('courses.id')),
+            default => abort(403),
+        };
+    }
 
     protected static function booted(): void
     {
@@ -49,7 +60,7 @@ class Course extends Model
     }
 
     protected $fillable = [
-        'code', 'name', 'description', 'sks', 'lecturer_id', 'status'
+        'code', 'name', 'description', 'sks', 'lecturer_id', 'status',
     ];
 
     public function lecturer(): BelongsTo

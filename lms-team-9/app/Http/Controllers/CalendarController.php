@@ -21,10 +21,14 @@ class CalendarController extends Controller
         $view = $validated['view'] ?? 'month';
         $selectedDate = CarbonImmutable::createFromFormat('!Y-m-d', $validated['date'] ?? now()->toDateString());
         $user = $request->user();
-        $courses = match ($user->role) {
-            'admin' => Course::query()->orderBy('name')->get(),
-            'dosen' => $user->taughtCourses()->orderBy('name')->get(),
-            'mahasiswa' => $user->courses()->orderBy('name')->get(),
+        $courses = Course::query()
+            ->forUser($user)
+            ->orderBy('name')
+            ->get();
+        $assignmentRoute = match ($user->role) {
+            'admin' => 'dosen.assignments.show',
+            'dosen' => 'dosen.assignments.show',
+            'mahasiswa' => 'mahasiswa.assignments.show',
             default => abort(403),
         };
         $selectedCourseId = $validated['course_id'] ?? null;
@@ -109,6 +113,7 @@ class CalendarController extends Controller
             'previousPeriodQuery',
             'nextPeriodQuery',
             'selectedCourseId',
+            'assignmentRoute',
         ));
     }
 }
