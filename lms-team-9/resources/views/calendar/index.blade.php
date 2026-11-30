@@ -55,11 +55,6 @@
                         <time class="calendar-date" datetime="{{ $date->toDateString() }}">{{ $date->day }}</time>
                         <ul class="calendar-events">
                             @foreach ($day['assignments'] as $assignment)
-                                @php
-                                    $assignmentRoute = auth()->user()->role === 'mahasiswa'
-                                        ? 'mahasiswa.assignments.show'
-                                        : 'dosen.assignments.show';
-                                @endphp
                                 <li>
                                     <a class="calendar-event" href="{{ route($assignmentRoute, $assignment) }}">
                                         <span class="calendar-event-dot" aria-hidden="true"></span>

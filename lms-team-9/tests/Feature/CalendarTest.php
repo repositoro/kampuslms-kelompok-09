@@ -77,6 +77,25 @@ class CalendarTest extends TestCase
             ->assertDontSee('Tugas kelas lain');
     }
 
+    public function test_admin_assignment_links_use_the_dosen_assignment_route(): void
+    {
+        $year = now()->year;
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create([
+            'lecturer_id' => User::factory()->create(['role' => 'dosen'])->id,
+        ]);
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $admin->id,
+            'due_at' => "{$year}-10-12 10:00:00",
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/calendar?month='.$year.'-10')
+            ->assertOk()
+            ->assertSee(route('dosen.assignments.show', $assignment));
+    }
+
     public function test_calendar_does_not_allow_filtering_to_an_inaccessible_course(): void
     {
         $student = User::factory()->create(['role' => 'mahasiswa']);

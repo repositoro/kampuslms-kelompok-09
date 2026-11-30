@@ -17,10 +17,14 @@ class CalendarController extends Controller
             'course_id' => ['nullable', 'integer'],
         ]);
         $user = $request->user();
-        $courses = match ($user->role) {
-            'admin' => Course::query()->orderBy('name')->get(),
-            'dosen' => $user->taughtCourses()->orderBy('name')->get(),
-            'mahasiswa' => $user->courses()->orderBy('name')->get(),
+        $courses = Course::query()
+            ->forUser($user)
+            ->orderBy('name')
+            ->get();
+        $assignmentRoute = match ($user->role) {
+            'admin' => 'dosen.assignments.show',
+            'dosen' => 'dosen.assignments.show',
+            'mahasiswa' => 'mahasiswa.assignments.show',
             default => abort(403),
         };
         $selectedCourseId = $validated['course_id'] ?? null;
@@ -81,6 +85,7 @@ class CalendarController extends Controller
             'nextMonth',
             'nextMonthTitle',
             'selectedCourseId',
+            'assignmentRoute',
         ));
     }
 }

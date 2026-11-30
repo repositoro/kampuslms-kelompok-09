@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicEvent;
 use App\Models\Assignment;
 use App\Models\Course;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,12 +15,9 @@ class CalendarExportController extends Controller
     public function __invoke(Request $request): Response
     {
         $user = $request->user();
-        $courses = match ($user->role) {
-            'admin' => Course::query()->pluck('id'),
-            'dosen' => $user->taughtCourses()->pluck('courses.id'),
-            'mahasiswa' => $user->courses()->pluck('courses.id'),
-            default => abort(403),
-        };
+        $courses = Course::query()->forUser($user)->pluck('courses.id');
+        $rangeStart = CarbonImmutable::now()->startOfYear();
+        $nextYearStart = $rangeStart->addYear();
 
         $lines = [
             'BEGIN:VCALENDAR',
@@ -32,13 +30,15 @@ class CalendarExportController extends Controller
         $assignments = Assignment::query()
             ->with('course')
             ->whereIn('course_id', $courses)
+            ->where('due_at', '>=', $rangeStart)
+            ->where('due_at', '<', $nextYearStart)
             ->when($user->role === 'mahasiswa', fn ($query) => $query->where('status', 'published'))
             ->orderBy('due_at')
             ->get();
 
         foreach ($assignments as $assignment) {
-            $lines = [
-                ...$lines,
+            array_push(
+                $lines,
                 'BEGIN:VEVENT',
                 'UID:assignment-'.$assignment->id.'@kampuslms',
                 'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
@@ -46,22 +46,32 @@ class CalendarExportController extends Controller
                 'SUMMARY:'.$this->escapeText('Tenggat tugas: '.$assignment->title),
                 'DESCRIPTION:'.$this->escapeText('Mata kuliah: '.$assignment->course->code.' - '.$assignment->course->name),
                 'END:VEVENT',
-            ];
+            );
         }
 
-        foreach (AcademicEvent::query()->orderBy('start_at')->get() as $event) {
-            $lines = [
-                ...$lines,
+        $events = AcademicEvent::query()
+            ->where('start_at', '<', $nextYearStart)
+            ->where('end_at', '>=', $rangeStart)
+            ->orderBy('start_at')
+            ->get();
+
+        foreach ($events as $event) {
+            array_push(
+                $lines,
                 'BEGIN:VEVENT',
                 'UID:academic-event-'.$event->id.'@kampuslms',
                 'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
                 'DTSTART:'.$this->formatUtc($event->start_at),
                 'DTEND:'.$this->formatUtc($event->end_at),
                 'SUMMARY:'.$this->escapeText($event->title),
-                ...($event->description ? ['DESCRIPTION:'.$this->escapeText($event->description)] : []),
-                ...($event->location ? ['LOCATION:'.$this->escapeText($event->location)] : []),
-                'END:VEVENT',
-            ];
+            );
+            if ($event->description) {
+                $lines[] = 'DESCRIPTION:'.$this->escapeText($event->description);
+            }
+            if ($event->location) {
+                $lines[] = 'LOCATION:'.$this->escapeText($event->location);
+            }
+            $lines[] = 'END:VEVENT';
         }
 
         $lines[] = 'END:VCALENDAR';
