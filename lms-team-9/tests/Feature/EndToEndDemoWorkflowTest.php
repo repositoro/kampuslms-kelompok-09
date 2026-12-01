@@ -53,7 +53,7 @@ class EndToEndDemoWorkflowTest extends TestCase
         $this->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('demo.pdf', 20, 'application/pdf'),
             'note' => 'Hasil demo',
-        ])->assertRedirect();
+    ])->assertRedirect();
         $submission = Submission::where('assignment_id', $assignment->id)
             ->where('user_id', $student->id)
             ->firstOrFail();

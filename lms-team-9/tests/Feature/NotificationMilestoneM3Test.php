@@ -241,7 +241,7 @@ class NotificationMilestoneM3Test extends TestCase
             'note' => 'Ini jawaban saya.',
         ]);
 
-        $response->assertRedirect();
+    $response->assertRedirect();
         Event::assertDispatched(SubmissionSubmitted::class);
 
         // Uji listener pengiriman ke Dosen
