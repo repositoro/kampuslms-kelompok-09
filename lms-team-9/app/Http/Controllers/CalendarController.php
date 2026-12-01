@@ -14,8 +14,12 @@ class CalendarController extends Controller
     {
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'view' => ['nullable', 'in:day,month'],
             'course_id' => ['nullable', 'integer'],
         ]);
+        $view = $validated['view'] ?? 'month';
+        $selectedDate = CarbonImmutable::createFromFormat('!Y-m-d', $validated['date'] ?? now()->toDateString());
         $user = $request->user();
         $courses = Course::query()
             ->forUser($user)
@@ -33,9 +37,13 @@ class CalendarController extends Controller
             abort(404);
         }
 
-        $month = CarbonImmutable::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'));
+        $month = $view === 'day'
+            ? $selectedDate->startOfMonth()
+            : CarbonImmutable::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'));
         $gridStart = $month->startOfMonth()->startOfWeek(CarbonImmutable::SUNDAY);
         $gridEnd = $month->endOfMonth()->endOfWeek(CarbonImmutable::SATURDAY);
+        $periodStart = $view === 'day' ? $selectedDate : $gridStart;
+        $periodEnd = $view === 'day' ? $selectedDate : $gridEnd;
         $courseIds = $selectedCourseId === null
             ? $courses->modelKeys()
             : [(int) $selectedCourseId];
@@ -43,19 +51,19 @@ class CalendarController extends Controller
         $assignments = Assignment::query()
             ->with('course')
             ->whereIn('course_id', $courseIds)
-            ->whereBetween('due_at', [$gridStart->startOfDay(), $gridEnd->endOfDay()])
+            ->whereBetween('due_at', [$periodStart->startOfDay(), $periodEnd->endOfDay()])
             ->when($user->role === 'mahasiswa', fn ($query) => $query->where('status', 'published'))
             ->orderBy('due_at')
             ->get()
             ->groupBy(fn (Assignment $assignment) => $assignment->due_at->toDateString());
         $events = AcademicEvent::query()
-            ->whereBetween('start_at', [$gridStart->startOfDay(), $gridEnd->endOfDay()])
+            ->whereBetween('start_at', [$periodStart->startOfDay(), $periodEnd->endOfDay()])
             ->orderBy('start_at')
             ->get()
             ->groupBy(fn (AcademicEvent $event) => $event->start_at->toDateString());
 
         $days = [];
-        for ($date = $gridStart; $date <= $gridEnd; $date = $date->addDay()) {
+        for ($date = $periodStart; $date <= $periodEnd; $date = $date->addDay()) {
             $days[] = [
                 'date' => $date,
                 'assignments' => $assignments->get($date->toDateString(), collect()),
@@ -68,22 +76,42 @@ class CalendarController extends Controller
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
         ];
         $monthTitle = $monthNames[$month->month].' '.$month->year;
-        $previousMonth = $month->subMonth();
-        $nextMonth = $month->addMonth();
-        $previousMonthTitle = $monthNames[$previousMonth->month];
-        $nextMonthTitle = $monthNames[$nextMonth->month];
+        $periodTitle = $view === 'day'
+            ? $selectedDate->locale('id')->translatedFormat('l, d F Y')
+            : $monthTitle;
+        $previousPeriod = $view === 'day' ? $selectedDate->subDay() : $month->subMonth();
+        $nextPeriod = $view === 'day' ? $selectedDate->addDay() : $month->addMonth();
+        $previousPeriodTitle = $view === 'day'
+            ? $previousPeriod->locale('id')->translatedFormat('D, d M Y')
+            : $monthNames[$previousPeriod->month].' '.$previousPeriod->year;
+        $nextPeriodTitle = $view === 'day'
+            ? $nextPeriod->locale('id')->translatedFormat('D, d M Y')
+            : $monthNames[$nextPeriod->month].' '.$nextPeriod->year;
+        $previousPeriodQuery = ['view' => $view, 'course_id' => $selectedCourseId];
+        $nextPeriodQuery = $previousPeriodQuery;
+
+        if ($view === 'day') {
+            $previousPeriodQuery['date'] = $previousPeriod->toDateString();
+            $nextPeriodQuery['date'] = $nextPeriod->toDateString();
+        } else {
+            $previousPeriodQuery['month'] = $previousPeriod->format('Y-m');
+            $nextPeriodQuery['month'] = $nextPeriod->format('Y-m');
+        }
 
         return view('calendar.index', compact(
             'courses',
             'days',
             'assignments',
             'events',
+            'view',
             'month',
             'monthTitle',
-            'previousMonth',
-            'previousMonthTitle',
-            'nextMonth',
-            'nextMonthTitle',
+            'selectedDate',
+            'periodTitle',
+            'previousPeriodTitle',
+            'nextPeriodTitle',
+            'previousPeriodQuery',
+            'nextPeriodQuery',
             'selectedCourseId',
             'assignmentRoute',
         ));
