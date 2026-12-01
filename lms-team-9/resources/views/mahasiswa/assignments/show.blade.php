@@ -4,7 +4,7 @@
         <span>{{ $assignment->title }}</span>
     </x-breadcrumb>
 
-    <x-page-header title="{{ $assignment->title }}" subtitle="Tenggat: {{ $assignment->due_at->format('d M Y, H:i') }}" />
+    <x-page-header title="{{ $assignment->title }}" subtitle="Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}" />
 
     <div class="dashboard-grid">
         {{-- Deskripsi & Informasi Tugas --}}
@@ -27,7 +27,7 @@
 
                     <div class="mt-3 form-stack">
                         <p class="muted">Berkas terunggah: <strong>{{ $submission->original_name }}</strong></p>
-                        <p class="muted">Waktu dikirim: {{ $submission->submitted_at->format('d M Y, H:i') }}</p>
+                        <p class="muted">Waktu dikirim: {{ $submission->submitted_at->translatedFormat('d M Y, H:i') }}</p>
 
                         {{-- Tombol Unduh Jawaban Saya --}}
                         @if ($submission->file_path)

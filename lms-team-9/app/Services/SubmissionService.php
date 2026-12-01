@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\SubmissionSubmitted;
 use App\Models\Assignment;
 use App\Models\Submission;
 use App\Models\User;
@@ -17,22 +18,22 @@ class SubmissionService
     {
         $submission = $assignment->submissions()->firstOrNew(['user_id' => $user->id]);
         $oldFilePath = $submission->file_path;
-        
+
         // Simpan ke storage/app/private/submissions/{assignment_id}/
         $filePath = $file->store("submissions/{$assignment->id}", 'local');
         $submittedAt = now();
 
         $submission->fill([
-            'file_path'     => $filePath,
+            'file_path' => $filePath,
             'original_name' => basename($file->getClientOriginalName()),
-            'file_size'     => $file->getSize(),
-            'mime_type'     => $file->getMimeType(),
-            'note'          => $note,
-            'submitted_at'  => $submittedAt,
-            'is_late'       => $submittedAt->greaterThan($assignment->due_at),
+            'file_size' => $file->getSize(),
+            'mime_type' => $file->getMimeType(),
+            'note' => $note,
+            'submitted_at' => $submittedAt,
+            'is_late' => $submittedAt->greaterThan($assignment->due_at),
         ]);
         $submission->save();
-        
+
         $created = $submission->wasRecentlyCreated;
 
         // Hapus berkas lama jika mahasiswa melakukan pembaruan (resubmit)
@@ -43,7 +44,7 @@ class SubmissionService
         $submission = $submission->load(['student', 'grade', 'assignment.course.lecturer']);
 
         // Memicu notifikasi ke dosen bahwa mahasiswa telah mengumpulkan tugas
-        \App\Events\SubmissionSubmitted::dispatch($submission);
+        SubmissionSubmitted::dispatch($submission);
 
         return [$submission, $created];
     }

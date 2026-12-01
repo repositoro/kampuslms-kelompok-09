@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -7,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Grade extends Model
 {
     protected $fillable = [
-        'submission_id', 'graded_by', 'score', 'feedback', 'graded_at'
+        'submission_id', 'graded_by', 'score', 'feedback', 'graded_at',
     ];
 
     protected function casts(): array

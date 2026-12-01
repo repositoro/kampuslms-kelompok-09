@@ -27,7 +27,7 @@
                 <article class="deadline-card">
                     <p><strong>{{ $assignment->title }}</strong></p>
                     <p>{{ $assignment->course->name }}</p>
-                    <p class="muted">Tenggat: {{ $assignment->due_at->format('d M Y, H:i') }}</p>
+                    <p class="muted">Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}</p>
                     <x-badge :variant="$submission ? ($submission->is_late ? 'danger' : 'success') : 'warning'">
                         {{ !$submission ? 'Belum mengumpulkan' : ($submission->is_late ? 'Terkumpul terlambat' : 'Terkumpul tepat waktu') }}
                     </x-badge>

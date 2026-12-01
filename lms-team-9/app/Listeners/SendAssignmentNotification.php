@@ -14,6 +14,7 @@ class SendAssignmentNotification implements ShouldQueue
     use InteractsWithQueue;
 
     public int $tries = 3;
+
     public int $backoff = 10;
 
     public function handle(AssignmentPublished $event): void
@@ -33,7 +34,7 @@ class SendAssignmentNotification implements ShouldQueue
     {
         Log::error('SendAssignmentNotification listener gagal diproses.', [
             'assignment_id' => $event->assignment->id,
-            'error'         => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

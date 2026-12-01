@@ -33,7 +33,7 @@
                 {{ $assignment->allow_late ? 'Terlambat diizinkan' : 'Terlambat tidak diizinkan' }}
             </x-badge>
         </div>
-        <p class="muted">Tenggat: {{ $assignment->due_at->format('d M Y, H:i') }}</p>
+        <p class="muted">Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}</p>
         <div class="prose">{{ $assignment->instructions }}</div>
     </x-card>
 
@@ -57,7 +57,7 @@
                     <dt>Berkas</dt>
                     <dd>{{ $submission->original_name }} · {{ number_format($submission->file_size / 1024, 0) }} KB</dd>
                     <dt>Waktu dikumpulkan</dt>
-                    <dd>{{ $submission->submitted_at->format('d M Y, H:i') }}</dd>
+                    <dd>{{ $submission->submitted_at->translatedFormat('d M Y, H:i') }}</dd>
                     <dt>Catatan</dt>
                     <dd>{{ $submission->note ?: '—' }}</dd>
                 </dl>
@@ -107,7 +107,7 @@
                         @foreach ($submissions as $studentSubmission)
                             <tr>
                                 <td data-label="Mahasiswa">{{ $studentSubmission->student->name }}</td>
-                                <td data-label="Waktu kumpul">{{ $studentSubmission->submitted_at->format('d M Y, H:i') }}</td>
+                                <td data-label="Waktu kumpul">{{ $studentSubmission->submitted_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td data-label="Status"><x-badge :variant="$studentSubmission->is_late ? 'danger' : 'success'">{{ $studentSubmission->is_late ? 'Terlambat' : 'Tepat waktu' }}</x-badge></td>
                                 <td data-label="Nilai">
                                     @if ($studentSubmission->grade)

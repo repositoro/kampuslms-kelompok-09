@@ -1,10 +1,15 @@
 # Nama Project : LMS Team 9 #
 
-## Daftar Anggota ##
-* Yiesan Daffa Azrikfi : 10241073
-* Zaskiya Salwa Nafitri : 10241077
-* Vera Friska : 10241073
-* Toro Ababil Tamami Darojat : 10241071
+## Anggota dan kontribusi
+
+| Anggota | Kontribusi yang terlihat di riwayat repository |
+|---|---|
+| Yiesan Daffa Azrikfi | CRUD mata kuliah, konfigurasi deployment Railway, dan pekerjaan build/performa. |
+| Zaskiya Salwa Nafitri | CRUD pengguna, alur tugas dan penilaian, serta kalender akademik dan ekspor ICS. |
+| Vera Friska | Factory dan seeder, autentikasi/API, serta notifikasi asinkron dan queue. |
+| Toro Ababil Tamami Darojat | Migrasi dan frontend, CI, konfigurasi deployment/HTTPS, dokumentasi dan integrasi. |
+
+Pembagian ini diringkas dari commit yang dapat dicocokkan di repository, bukan ukuran seluruh kontribusi. Pekerjaan di luar Git dan pemahaman fitur tiap anggota perlu dikonfirmasi langsung oleh tim.
 
 Cara Instalasi Repository Github
 
@@ -82,7 +87,7 @@ Pilihan B: Menggunakan MySQL (XAMPP/LARAGON)
 2. Buat database baru di phpMyAdmin (misalnya bernama laravel)
 3. Sesuaikan konfigurasi di file .env:
 ```
-DB_CONNECTION=sqlite
+DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=laravel
@@ -133,8 +138,15 @@ Akses aplikasi di browser pada: http://localhost:8000 atau http://127.0.0.1:8000
 
 Panduan deployment VPS alternatif ada di [`lms-team-9/docs/deployment.md`](lms-team-9/docs/deployment.md).
 
-## Pembagian Peran ##
-* Yiesan Daffa Azrikfi : 
-* Zaskiya Salwa Nafitri : 
-* Vera Friska : 
-* Toro Ababil Tamami Darojat : Deploy, Build Migrations, Build Frontend
+### Catatan kontribusi ###
+Lihat tabel kontribusi di atas. Panduan instalasi, pengujian, akun demo, dan queue tersedia di [`lms-team-9/README.md`](lms-team-9/README.md).
+
+## Dokumen proyek
+
+- [API](lms-team-9/docs/api.md)
+- [Keamanan](lms-team-9/docs/keamanan.md)
+- [Performa](lms-team-9/docs/performa.md)
+- [Deployment](lms-team-9/docs/deployment.md)
+- [Debugging](lms-team-9/docs/debugging.md)
+- [Integrasi dan bukti pengujian](lms-team-9/docs/integrasi.md)
+- [Laporan proyek dan refleksi](lms-team-9/docs/laporan-proyek.md)

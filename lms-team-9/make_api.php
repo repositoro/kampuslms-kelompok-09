@@ -125,7 +125,7 @@ class CourseController extends Controller
     }
 }
 PHP,
-    
+
     'MaterialController' => <<<'PHP'
 <?php
 namespace App\Http\Controllers\Api\V1;

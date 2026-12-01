@@ -166,7 +166,7 @@ class AcademicCalendarFeaturesTest extends TestCase
 
         $calendar = $response->getContent();
         $this->assertStringContainsString("SUMMARY:Tenggat tugas: Tugas\\, pertama\r\n", $calendar);
-        $this->assertStringContainsString("DTSTART:20261012T100000Z\r\n", $calendar);
+        $this->assertStringContainsString("DTSTART:20261012T030000Z\r\n", $calendar);
         $this->assertStringContainsString("SUMMARY:Ujian Tengah Semester\r\n", $calendar);
         $this->assertStringContainsString("LOCATION:Ruang A\\, Gedung 1\r\n", $calendar);
         $this->assertStringNotContainsString('Tugas draf rahasia', $calendar);

@@ -13,6 +13,7 @@ class SendSubmissionNotification implements ShouldQueue
     use InteractsWithQueue;
 
     public int $tries = 3;
+
     public int $backoff = 10;
 
     public function handle(SubmissionSubmitted $event): void
@@ -30,7 +31,7 @@ class SendSubmissionNotification implements ShouldQueue
     {
         Log::error('SendSubmissionNotification listener gagal diproses.', [
             'submission_id' => $event->submission->id,
-            'error'         => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

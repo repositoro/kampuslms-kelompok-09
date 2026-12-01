@@ -28,7 +28,7 @@
                     <tr>
                         <td data-label="Materi"><a href="{{ route('dosen.materials.show', $material) }}"><strong>{{ $material->title }}</strong></a></td>
                         <td data-label="Jenis"><x-badge :variant="$material->type === 'file' ? 'info' : 'neutral'">{{ $material->type === 'file' ? 'Berkas' : 'Tautan' }}</x-badge></td>
-                        <td data-label="Ditambahkan">{{ $material->created_at->format('d M Y') }}</td>
+                        <td data-label="Ditambahkan">{{ $material->created_at->translatedFormat('d M Y') }}</td>
                         <td data-label="Aksi">
                             <div class="record-actions">
                                 @if ($material->type === 'file')

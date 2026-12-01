@@ -111,7 +111,7 @@
                     <a href="{{ auth()->user()->role === 'mahasiswa' ? route('mahasiswa.assignments.show', $assignment) : route('dosen.assignments.show', $assignment) }}">
                         <strong>{{ $assignment->title }}</strong>
                     </a>
-                    <p class="muted">Tenggat: {{ $assignment->due_at->format('d M Y, H:i') }}</p>
+                    <p class="muted">Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}</p>
                     @if (auth()->user()->role === 'mahasiswa')
                         <x-badge :variant="!$submission ? 'neutral' : ($submission->grade ? 'success' : ($submission->is_late ? 'danger' : 'info'))">
                             {{ !$submission ? 'Belum mengumpulkan' : ($submission->grade ? 'Dinilai — '.$submission->grade->score.' / '.$assignment->max_score : ($submission->is_late ? 'Terkumpul terlambat' : 'Terkumpul tepat waktu')) }}

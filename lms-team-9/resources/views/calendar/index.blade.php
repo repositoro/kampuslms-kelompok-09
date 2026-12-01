@@ -60,7 +60,7 @@
                                         <span class="calendar-event-dot" aria-hidden="true"></span>
                                         <span class="calendar-event-content">
                                             <span class="calendar-event-title">{{ $assignment->title }}</span>
-                                            <span class="calendar-event-course">{{ $assignment->course->code }} · {{ $assignment->due_at->format('H:i') }}</span>
+                                            <span class="calendar-event-course">{{ $assignment->course->code }} · {{ $assignment->due_at->translatedFormat('H:i') }}</span>
                                         </span>
                                     </a>
                                 </li>
@@ -72,7 +72,7 @@
                                         <span class="calendar-event-content">
                                             <span class="calendar-event-title">{{ $event->title }}</span>
                                             <span class="calendar-event-course">
-                                                {{ $event->start_at->format('H:i') }}
+                                                {{ $event->start_at->translatedFormat('H:i') }}
                                                 @if ($event->location) · {{ $event->location }} @endif
                                             </span>
                                         </span>

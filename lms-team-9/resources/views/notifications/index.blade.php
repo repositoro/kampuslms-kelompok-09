@@ -25,7 +25,7 @@
                     <p class="muted" style="margin: 0.25rem 0; font-size: 0.9rem;">
                         {{ $notification->data['course_name'] ?? '' }}
                         @if (isset($notification->data['due_at']))
-                            · Tenggat: {{ \Carbon\Carbon::parse($notification->data['due_at'])->format('d M Y, H:i') }}
+                            · Tenggat: {{ \Carbon\Carbon::parse($notification->data['due_at'])->translatedFormat('d M Y, H:i') }}
                         @endif
                     </p>
                 </div>

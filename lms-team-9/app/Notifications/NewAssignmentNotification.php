@@ -19,14 +19,14 @@ class NewAssignmentNotification extends Notification
         $this->assignment->loadMissing('course');
 
         return [
-            'type'            => 'assignment_published',
-            'assignment_id'   => $this->assignment->id,
-            'course_id'       => $this->assignment->course_id,
-            'course_name'     => $this->assignment->course?->name ?? 'Mata Kuliah',
-            'title'           => $this->assignment->title,
-            'due_at'          => $this->assignment->due_at?->toIso8601String(),
-            'message'         => 'Tugas baru: ' . $this->assignment->title,
-            'url'             => route('dosen.assignments.show', $this->assignment),
+            'type' => 'assignment_published',
+            'assignment_id' => $this->assignment->id,
+            'course_id' => $this->assignment->course_id,
+            'course_name' => $this->assignment->course?->name ?? 'Mata Kuliah',
+            'title' => $this->assignment->title,
+            'due_at' => $this->assignment->due_at?->toIso8601String(),
+            'message' => 'Tugas baru: '.$this->assignment->title,
+            'url' => route('dosen.assignments.show', $this->assignment),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\AssignmentPublished;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAssignmentRequest;
 use App\Http\Requests\UpdateAssignmentRequest;
@@ -42,7 +43,7 @@ class AssignmentController extends Controller
         ]);
 
         if ($assignment->status === 'published') {
-            \App\Events\AssignmentPublished::dispatch($assignment);
+            AssignmentPublished::dispatch($assignment);
         }
 
         return new AssignmentResource($assignment);
@@ -61,7 +62,7 @@ class AssignmentController extends Controller
         $assignment->update($request->validated());
 
         if (! $wasPublished && $assignment->status === 'published') {
-            \App\Events\AssignmentPublished::dispatch($assignment);
+            AssignmentPublished::dispatch($assignment);
         }
 
         return new AssignmentResource($assignment);
