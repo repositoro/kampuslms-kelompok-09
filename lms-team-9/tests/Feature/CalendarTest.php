@@ -73,6 +73,7 @@ class CalendarTest extends TestCase
         $this->actingAs($lecturer)
             ->get('/calendar?month=2026-10&course_id='.$course->id)
             ->assertOk()
+            ->assertSee('Oktober 2026')
             ->assertSee('Tugas kelas saya')
             ->assertDontSee('Tugas kelas lain');
     }
@@ -106,6 +107,32 @@ class CalendarTest extends TestCase
         $this->actingAs($student)
             ->get('/calendar?course_id='.$course->id)
             ->assertNotFound();
+    }
+
+    public function test_calendar_can_show_agenda_for_a_selected_day(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create(['lecturer_id' => $admin->id]);
+        Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $admin->id,
+            'due_at' => '2026-10-12 10:00:00',
+            'title' => 'Agenda hari ini',
+        ]);
+        Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $admin->id,
+            'due_at' => '2026-10-13 10:00:00',
+            'title' => 'Agenda hari berikutnya',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/calendar?view=day&date=2026-10-12')
+            ->assertOk()
+            ->assertSee('Senin, 12 Oktober 2026')
+            ->assertSee('Agenda hari ini')
+            ->assertDontSee('Agenda hari berikutnya')
+            ->assertSee('calendar-grid--day');
     }
 
     public function test_calendar_rejects_an_invalid_month(): void
