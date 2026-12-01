@@ -1,5 +1,5 @@
 <x-layout title="Dashboard Dosen">
-    <x-page-header title="Dashboard Dosen" subtitle="Selamat datang, {{ auth()->user()->name }}." />
+    <x-page-header title="Dashboard" subtitle="Ringkasan mata kuliah dan penilaian Anda." />
     <div class="stats-grid">
         <x-card>
             <p class="stat-label">Mata kuliah diampu</p>

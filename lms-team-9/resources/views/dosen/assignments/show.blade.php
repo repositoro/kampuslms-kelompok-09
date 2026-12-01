@@ -61,12 +61,12 @@
                     <dt>Catatan</dt>
                     <dd>{{ $submission->note ?: '—' }}</dd>
                 </dl>
-                <div style="margin-top: 1rem;">
+                <div class="submission-download">
                     <a class="button button--secondary" href="{{ route('submissions.download', $submission) }}">Unduh berkas saya</a>
                 </div>
-                <p class="muted" style="margin-top: 0.75rem;">✓ Anda telah mengumpulkan tugas ini dan tidak dapat mengumpulkan ulang.</p>
+                <p class="muted submission-note">Tugas sudah dikumpulkan dan tidak dapat dikumpulkan ulang.</p>
                 @if ($submission->grade)
-                    <div class="grade-result" style="margin-top: 1rem;">
+                    <div class="grade-result">
                         <h2>Hasil penilaian</h2>
                         <p class="grade-score">{{ $submission->grade->score }} <span>/ {{ $assignment->max_score }}</span></p>
                         <p><strong>Umpan balik dosen:</strong> {{ $submission->grade->feedback ?: 'Belum ada umpan balik.' }}</p>

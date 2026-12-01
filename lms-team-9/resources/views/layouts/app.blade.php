@@ -12,13 +12,6 @@
             <aside class="sidebar" aria-label="Navigasi utama">
                 <x-logo :href="route('dashboard')" />
 
-                <details class="mobile-navigation">
-                    <summary>Menu navigasi</summary>
-                    <nav class="sidebar-nav">
-                        @include('layouts.partials.navigation')
-                    </nav>
-                </details>
-
                 <nav class="sidebar-nav desktop-navigation">
                     @include('layouts.partials.navigation')
                 </nav>
@@ -34,15 +27,16 @@
 
             <div class="app-main">
                 <header class="topbar">
-                    <div>
+                    <x-logo class="mobile-brand" :href="route('dashboard')" />
+                    <div class="topbar-context">
                         <p class="eyebrow">Portal pembelajaran</p>
-                        <p class="topbar-welcome">Selamat datang, {{ auth()->user()->name }}</p>
+                        <p class="topbar-date">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
                     </div>
                     <div class="topbar-actions">
                         @if (Route::has('notifications.index'))
                             <a class="notification-link" href="{{ route('notifications.index') }}" aria-label="Notifikasi">
                                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                                 @if (isset($unreadNotificationsCount) && $unreadNotificationsCount > 0)
                                     <span class="notification-count">{{ $unreadNotificationsCount }}</span>
@@ -54,6 +48,21 @@
                             @csrf
                             <button class="button button--secondary button--small" type="submit">Keluar</button>
                         </form>
+                        <details class="mobile-account-menu">
+                            <summary aria-label="Profil dan keluar">
+                                <span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                            </summary>
+                            <div class="account-menu-panel">
+                                <span class="user-summary">
+                                    <strong>{{ auth()->user()->name }}</strong>
+                                    <span>{{ ucfirst(auth()->user()->role) }}</span>
+                                </span>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="button button--secondary button--small" type="submit">Keluar</button>
+                                </form>
+                            </div>
+                        </details>
                     </div>
                 </header>
 
@@ -70,6 +79,9 @@
                     {{ $slot }}
                 </main>
                 <footer class="content"><span>KampusLMS · Sistem Pembelajaran Perkuliahan</span></footer>
+                <nav class="mobile-bottom-nav" aria-label="Navigasi bawah">
+                    @include('layouts.partials.navigation')
+                </nav>
             </div>
         </div>
         <script>
