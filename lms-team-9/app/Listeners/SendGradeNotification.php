@@ -13,6 +13,7 @@ class SendGradeNotification implements ShouldQueue
     use InteractsWithQueue;
 
     public int $tries = 3;
+
     public int $backoff = 10;
 
     public function handle(GradeRecorded $event): void
@@ -30,7 +31,7 @@ class SendGradeNotification implements ShouldQueue
     {
         Log::error('SendGradeNotification listener gagal diproses.', [
             'grade_id' => $event->grade->id,
-            'error'    => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

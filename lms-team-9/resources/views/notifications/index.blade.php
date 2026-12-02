@@ -12,25 +12,25 @@
 
     <x-card title="Notifikasi Saya">
         @forelse ($notifications as $notification)
-            <div class="list-row" style="align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--border-color, #e5e7eb); padding: 1rem 0; {{ !$notification->read_at ? 'background-color: var(--highlight-bg, rgba(59, 130, 246, 0.04)); border-radius: 6px; padding: 1rem;' : '' }}">
-                <div style="flex: 1; padding-right: 1rem;">
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                        <x-badge :variant="$notification->read_at ? 'secondary' : 'info'">
+            <div class="list-row notification-item {{ !$notification->read_at ? 'is-unread' : '' }}">
+                <div class="notification-content">
+                    <div class="notification-meta">
+                        <x-badge :variant="$notification->read_at ? 'neutral' : 'info'">
                             {{ $notification->read_at ? 'Dibaca' : 'Baru' }}
                         </x-badge>
-                        <span class="muted" style="font-size: 0.85rem;">{{ $notification->created_at->diffForHumans() }}</span>
+                        <span class="muted notification-time">{{ $notification->created_at->diffForHumans() }}</span>
                     </div>
 
-                    <h4 style="margin: 0.25rem 0;">{{ $notification->data['title'] ?? ($notification->data['message'] ?? 'Pemberitahuan') }}</h4>
-                    <p class="muted" style="margin: 0.25rem 0; font-size: 0.9rem;">
+                    <h4 class="notification-title">{{ $notification->data['title'] ?? ($notification->data['message'] ?? 'Pemberitahuan') }}</h4>
+                    <p class="muted notification-details">
                         {{ $notification->data['course_name'] ?? '' }}
                         @if (isset($notification->data['due_at']))
-                            · Tenggat: {{ \Carbon\Carbon::parse($notification->data['due_at'])->format('d M Y, H:i') }}
+                            · Tenggat: {{ \Carbon\Carbon::parse($notification->data['due_at'])->translatedFormat('d M Y, H:i') }}
                         @endif
                     </p>
                 </div>
 
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <div class="notification-actions">
                     @if (isset($notification->data['url']))
                         <a class="button button--secondary button--small" href="{{ $notification->data['url'] }}">Buka</a>
                     @endif
@@ -48,7 +48,7 @@
             <x-empty-state title="Belum ada notifikasi" />
         @endforelse
 
-        <div style="margin-top: 1.5rem;">
+        <div class="notification-pagination">
             {{ $notifications->links() }}
         </div>
     </x-card>

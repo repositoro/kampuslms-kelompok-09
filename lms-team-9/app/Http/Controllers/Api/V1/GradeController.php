@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\GradeRecorded;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GradeRequest;
 use App\Http\Resources\GradeResource;
@@ -38,7 +39,7 @@ class GradeController extends Controller
             ],
         );
 
-        \App\Events\GradeRecorded::dispatch($grade);
+        GradeRecorded::dispatch($grade);
 
         return (new GradeResource($grade))
             ->response()

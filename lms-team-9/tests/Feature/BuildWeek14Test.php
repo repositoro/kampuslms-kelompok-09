@@ -308,7 +308,7 @@ class BuildWeek14Test extends TestCase
         $this->actingAs($student)->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('jawaban.pdf', 30, 'application/pdf'),
             'note' => 'Jawaban saya.',
-        ])->assertRedirect(route('dosen.assignments.show', $assignment));
+    ])->assertRedirect(route('dosen.assignments.show', $assignment));
 
         $submission = Submission::where('assignment_id', $assignment->id)->firstOrFail();
         $this->assertSame($student->id, $submission->user_id);
@@ -336,7 +336,7 @@ class BuildWeek14Test extends TestCase
             ->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
                 'file' => UploadedFile::fake()->create('telat.pdf', 10, 'application/pdf'),
             ])
-            ->assertSessionHasErrors('file');
+        ->assertSessionHasErrors('file');
 
         $this->assertDatabaseMissing('submissions', ['assignment_id' => $assignment->id]);
     }
@@ -349,7 +349,7 @@ class BuildWeek14Test extends TestCase
 
         $this->actingAs($other)->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('orang-luar.pdf', 10, 'application/pdf'),
-        ])->assertForbidden();
+    ])->assertForbidden();
 
         $this->assertDatabaseMissing('submissions', ['assignment_id' => $assignment->id]);
     }

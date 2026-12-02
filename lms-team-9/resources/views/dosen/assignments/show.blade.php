@@ -33,7 +33,7 @@
                 {{ $assignment->allow_late ? 'Terlambat diizinkan' : 'Terlambat tidak diizinkan' }}
             </x-badge>
         </div>
-        <p class="muted">Tenggat: {{ $assignment->due_at->format('d M Y, H:i') }}</p>
+        <p class="muted">Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}</p>
         <div class="prose">{{ $assignment->instructions }}</div>
     </x-card>
 
@@ -57,16 +57,16 @@
                     <dt>Berkas</dt>
                     <dd>{{ $submission->original_name }} · {{ number_format($submission->file_size / 1024, 0) }} KB</dd>
                     <dt>Waktu dikumpulkan</dt>
-                    <dd>{{ $submission->submitted_at->format('d M Y, H:i') }}</dd>
+                    <dd>{{ $submission->submitted_at->translatedFormat('d M Y, H:i') }}</dd>
                     <dt>Catatan</dt>
                     <dd>{{ $submission->note ?: '—' }}</dd>
                 </dl>
-                <div style="margin-top: 1rem;">
+                <div class="submission-download">
                     <a class="button button--secondary" href="{{ route('submissions.download', $submission) }}">Unduh berkas saya</a>
                 </div>
-                <p class="muted" style="margin-top: 0.75rem;">✓ Anda telah mengumpulkan tugas ini dan tidak dapat mengumpulkan ulang.</p>
+                <p class="muted submission-note">Tugas sudah dikumpulkan dan tidak dapat dikumpulkan ulang.</p>
                 @if ($submission->grade)
-                    <div class="grade-result" style="margin-top: 1rem;">
+                    <div class="grade-result">
                         <h2>Hasil penilaian</h2>
                         <p class="grade-score">{{ $submission->grade->score }} <span>/ {{ $assignment->max_score }}</span></p>
                         <p><strong>Umpan balik dosen:</strong> {{ $submission->grade->feedback ?: 'Belum ada umpan balik.' }}</p>
@@ -107,7 +107,7 @@
                         @foreach ($submissions as $studentSubmission)
                             <tr>
                                 <td data-label="Mahasiswa">{{ $studentSubmission->student->name }}</td>
-                                <td data-label="Waktu kumpul">{{ $studentSubmission->submitted_at->format('d M Y, H:i') }}</td>
+                                <td data-label="Waktu kumpul">{{ $studentSubmission->submitted_at->translatedFormat('d M Y, H:i') }}</td>
                                 <td data-label="Status"><x-badge :variant="$studentSubmission->is_late ? 'danger' : 'success'">{{ $studentSubmission->is_late ? 'Terlambat' : 'Tepat waktu' }}</x-badge></td>
                                 <td data-label="Nilai">
                                     @if ($studentSubmission->grade)

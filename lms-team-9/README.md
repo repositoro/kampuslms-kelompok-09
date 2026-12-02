@@ -44,14 +44,20 @@ Di production, set `DEMO_ACCOUNT_PASSWORD` menjadi secret non-default sebelum me
 
 API v1 menggunakan prefix `/api/v1`. Login melalui `POST /api/v1/auth/login`, gunakan token Sanctum untuk route yang memerlukan autentikasi, dan baca profil saat ini melalui `GET /api/v1/me`. Rincian route dan contoh request/response: [`docs/api.md`](docs/api.md).
 
+## Bahasa, tanggal, dan waktu
+
+Bahasa antarmuka default adalah Bahasa Indonesia. Waktu aplikasi menggunakan `Asia/Jakarta`; tanggal yang ditampilkan mengikuti format Indonesia, sedangkan ekspor kalender ICS tetap menggunakan UTC sesuai format iCalendar. Nilai dapat disesuaikan melalui `APP_LOCALE` dan `APP_TIMEZONE`; environment variable deployment yang ditetapkan eksplisit akan meng-override default ini.
+
 ## Tim
 
 | Anggota | Pembagian tugas |
 |---|---|
-| `[NAMA ANGGOTA 1]` | `[TUGAS]` |
-| `[NAMA ANGGOTA 2]` | `[TUGAS]` |
-| `[NAMA ANGGOTA 3]` | `[TUGAS]` |
-| `[NAMA ANGGOTA 4]` | `[TUGAS]` |
+| Yiesan Daffa Azrikfi | CRUD mata kuliah, konfigurasi deployment Railway, dan pekerjaan build/performa. |
+| Zaskiya Salwa Nafitri | CRUD pengguna, alur tugas dan penilaian, kalender akademik, dan ekspor ICS. |
+| Vera Friska | Factory dan seeder, autentikasi/API, notifikasi asinkron, dan queue. |
+| Toro Ababil Tamami Darojat | Migrasi dan frontend, CI, deployment/HTTPS, dokumentasi, dan integrasi. |
+
+Pembagian diringkas dari riwayat commit yang tersedia; riwayat tersebut tidak mencakup kerja di luar Git dan bukan bukti penguasaan fitur. Laporan kontribusi dan refleksi: [`docs/laporan-proyek.md`](docs/laporan-proyek.md).
 
 ## Aplikasi live
 
@@ -91,3 +97,11 @@ Jika job mengalami kegagalan setelah seluruh batas percobaan (`$tries = 3`, `$ba
 ```sh
 php artisan test
 ```
+
+Pemeriksaan format PHP:
+
+```sh
+vendor/bin/pint --test
+```
+
+Prosedur integrasi serta status uji produksi: [`docs/integrasi.md`](docs/integrasi.md).

@@ -1,5 +1,5 @@
 <x-layout title="Dashboard Admin">
-    <x-page-header title="Dashboard Admin" subtitle="Ringkasan pengelolaan KampusLMS." />
+    <x-page-header title="Dashboard" subtitle="Ringkasan pengguna dan mata kuliah KampusLMS." />
     <div class="stats-grid">
         <x-card>
             <p class="stat-label">Total pengguna</p>

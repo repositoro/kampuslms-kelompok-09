@@ -17,7 +17,7 @@
                         <td data-label="Mahasiswa">{{ $grade->submission->student->name }}</td>
                         <td data-label="Nilai"><x-badge variant="success">{{ $grade->score }} / {{ $grade->submission->assignment->max_score }}</x-badge></td>
                         <td data-label="Umpan balik">{{ $grade->feedback ?: '—' }}</td>
-                        <td data-label="Tanggal penilaian">{{ $grade->graded_at->format('d M Y, H:i') }}</td>
+                        <td data-label="Tanggal penilaian">{{ $grade->graded_at->translatedFormat('d M Y, H:i') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5"><x-empty-state title="Belum ada nilai di mata kuliah ini" /></td></tr>

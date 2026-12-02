@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dosen;
 
+use App\Events\GradeRecorded;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\GradeRequest;
 use App\Models\Grade;
@@ -22,15 +23,15 @@ class GradeController extends Controller
             ['submission_id' => $submission->id],
             [
                 'graded_by' => $request->user()->id,
-                'score'     => $data['score'],
-                'feedback'  => $data['feedback'] ?? null,
+                'score' => $data['score'],
+                'feedback' => $data['feedback'] ?? null,
                 'graded_at' => now(),
             ]
         );
 
-        \App\Events\GradeRecorded::dispatch($grade);
+        GradeRecorded::dispatch($grade);
 
-        // Gunakan back() agar dosen tetap berada di halaman tempat dia mengisi nilai 
+        // Gunakan back() agar dosen tetap berada di halaman tempat dia mengisi nilai
         // (baik dari halaman detail tugas maupun halaman monitoring pengumpulan)
         return back()->with('success', 'Nilai berhasil disimpan.');
     }

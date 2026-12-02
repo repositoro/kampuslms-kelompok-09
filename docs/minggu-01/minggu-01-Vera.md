@@ -9,7 +9,7 @@
 
 1. public/index.php adalah pintu masuk utama yang mencatat waktu awal request dan memeriksa apakah aplikasi sedang dalam mode perbaikan (maintenance). Berkas ini memuat *autoloader* Composer serta memanggil konfigurasi sistem dari bootstrap/app.php untuk menyiapkan routing dan middleware. Terakhir, berkas ini menangkap data request dari browser, meneruskannya ke dalam sistem Laravel untuk diproses, dan mengembalikan hasil akhir berupa tampilan HTML ke pengguna.
 
-2. Beriktu adalah identifikasi bagian-bagian dalam berkas bootstrap/app.php sesuai dengan fungsinya masing-masing:
+2. Berikut adalah identifikasi bagian-bagian dalam berkas bootstrap/app.php sesuai dengan fungsinya masing-masing:
 - Bagian yang mengurus route:
 terletak pada metode ->withRouting(...)
 ```
@@ -50,7 +50,7 @@ Route::get('/', function () {
 rute ini menangani alamat utama (/) dan mengembalikan tampilan (view) dari berkas resources/views/welcome.blade.php
 
 hasil sebelum diubah
-![alt text](image-1.png)
+![alt text](docs/image/image-1)
 
 apabila diubah bagian 'welcome' menjadi 'selamat tinggal'
 ```

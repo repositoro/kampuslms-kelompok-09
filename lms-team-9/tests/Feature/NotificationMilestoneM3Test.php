@@ -4,6 +4,10 @@ namespace Tests\Feature;
 
 use App\Events\AssignmentPublished;
 use App\Events\GradeRecorded;
+use App\Events\SubmissionSubmitted;
+use App\Listeners\SendAssignmentNotification;
+use App\Listeners\SendGradeNotification;
+use App\Listeners\SendSubmissionNotification;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
@@ -12,10 +16,13 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Notifications\GradeNotification;
 use App\Notifications\NewAssignmentNotification;
+use App\Notifications\SubmissionSubmittedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NotificationMilestoneM3Test extends TestCase
@@ -47,13 +54,14 @@ class NotificationMilestoneM3Test extends TestCase
         // Uji listener secara nyata
         Notification::fake();
         $assignment = Assignment::where('title', 'Tugas 1 Pemrograman Web')->first();
-        $listener = new \App\Listeners\SendAssignmentNotification();
+        $listener = new SendAssignmentNotification;
         $listener->handle(new AssignmentPublished($assignment));
 
         Notification::assertSentTo($student, NewAssignmentNotification::class, function ($notification) use ($assignment) {
             $data = $notification->toDatabase($assignment);
             $this->assertEquals($assignment->id, $data['assignment_id']);
             $this->assertEquals($assignment->title, $data['title']);
+
             return true;
         });
     }
@@ -95,7 +103,7 @@ class NotificationMilestoneM3Test extends TestCase
         // Uji Listener dan keamanan payload (Milestone M3 Poin 8)
         Notification::fake();
         $grade = Grade::where('submission_id', $submission->id)->first();
-        $listener = new \App\Listeners\SendGradeNotification();
+        $listener = new SendGradeNotification;
         $listener->handle(new GradeRecorded($grade));
 
         Notification::assertSentTo($student, GradeNotification::class, function ($notification) use ($grade) {
@@ -108,6 +116,7 @@ class NotificationMilestoneM3Test extends TestCase
             // Verifikasi hanya memuat identitas dan judul
             $this->assertEquals($grade->id, $data['grade_id']);
             $this->assertEquals($grade->submission->assignment->title, $data['assignment_title']);
+
             return true;
         });
     }
@@ -119,7 +128,7 @@ class NotificationMilestoneM3Test extends TestCase
 
         // Buat notifikasi langsung di database untuk studentA
         $studentA->notifications()->create([
-            'id' => \Illuminate\Support\Str::uuid()->toString(),
+            'id' => Str::uuid()->toString(),
             'type' => 'App\Notifications\NewAssignmentNotification',
             'data' => [
                 'title' => 'Tugas Percobaan A',
@@ -212,7 +221,7 @@ class NotificationMilestoneM3Test extends TestCase
     {
         Storage::fake('local');
         Notification::fake();
-        Event::fake([\App\Events\SubmissionSubmitted::class]);
+        Event::fake([SubmissionSubmitted::class]);
 
         $lecturer = User::factory()->create(['role' => 'dosen']);
         $student = User::factory()->create(['role' => 'mahasiswa']);
@@ -225,26 +234,27 @@ class NotificationMilestoneM3Test extends TestCase
             'title' => 'Tugas Coding',
         ]);
 
-        $file = \Illuminate\Http\UploadedFile::fake()->create('jawaban.pdf', 100, 'application/pdf');
+        $file = UploadedFile::fake()->create('jawaban.pdf', 100, 'application/pdf');
 
         $response = $this->actingAs($student)->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => $file,
             'note' => 'Ini jawaban saya.',
         ]);
 
-        $response->assertRedirect();
-        Event::assertDispatched(\App\Events\SubmissionSubmitted::class);
+    $response->assertRedirect();
+        Event::assertDispatched(SubmissionSubmitted::class);
 
         // Uji listener pengiriman ke Dosen
         Notification::fake();
         $submission = Submission::where('assignment_id', $assignment->id)->first();
-        $listener = new \App\Listeners\SendSubmissionNotification();
-        $listener->handle(new \App\Events\SubmissionSubmitted($submission));
+        $listener = new SendSubmissionNotification;
+        $listener->handle(new SubmissionSubmitted($submission));
 
-        Notification::assertSentTo($lecturer, \App\Notifications\SubmissionSubmittedNotification::class, function ($notification) use ($submission, $student) {
+        Notification::assertSentTo($lecturer, SubmissionSubmittedNotification::class, function ($notification) use ($submission, $student) {
             $data = $notification->toDatabase($submission);
             $this->assertEquals($submission->id, $data['submission_id']);
             $this->assertEquals($student->name, $data['student_name']);
+
             return true;
         });
     }

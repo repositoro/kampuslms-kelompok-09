@@ -1,9 +1,21 @@
 <x-layout title="Dashboard Mahasiswa">
-    <x-page-header title="Dashboard Mahasiswa" subtitle="Selamat datang, {{ auth()->user()->name }}.">
+    <x-page-header title="Dashboard" subtitle="Ringkasan mata kuliah dan tenggat akademik Anda.">
         <x-slot:actions>
-            <a class="button button--secondary" href="{{ route('mahasiswa.grades.index') }}">Nilai saya</a>
+            <a class="button button--primary" href="{{ route('calendar.index') }}">Buka kalender</a>
         </x-slot:actions>
     </x-page-header>
+    <div class="stats-grid dashboard-stats">
+        <x-card>
+            <p class="stat-label">Mata kuliah diikuti</p>
+            <p class="stat-value">{{ $courses->total() }}</p>
+            <p class="stat-note">Terdaftar saat ini</p>
+        </x-card>
+        <x-card>
+            <p class="stat-label">Tugas mendatang</p>
+            <p class="stat-value">{{ $upcomingAssignments->count() }}</p>
+            <p class="stat-note">Menunggu tenggat</p>
+        </x-card>
+    </div>
     <div class="dashboard-grid">
         <x-card title="Mata kuliah saya">
             @forelse ($courses as $course)
@@ -25,16 +37,18 @@
                 @php($remaining = now()->diff($assignment->due_at))
                 @php($submission = $assignment->submissions->first())
                 <article class="deadline-card">
-                    <p><strong>{{ $assignment->title }}</strong></p>
-                    <p>{{ $assignment->course->name }}</p>
-                    <p class="muted">Tenggat: {{ $assignment->due_at->format('d M Y, H:i') }}</p>
-                    <x-badge :variant="$submission ? ($submission->is_late ? 'danger' : 'success') : 'warning'">
-                        {{ !$submission ? 'Belum mengumpulkan' : ($submission->is_late ? 'Terkumpul terlambat' : 'Terkumpul tepat waktu') }}
-                    </x-badge>
-                    @if (!$submission)
-                        <p>Sisa {{ $remaining->days }} hari {{ $remaining->h }} jam</p>
-                    @endif
-                    <p><a href="{{ route('dosen.assignments.show', $assignment) }}">Lihat tugas</a></p>
+                    <div class="deadline-main">
+                        <span class="course-code">{{ $assignment->course->code }}</span>
+                        <p class="deadline-title">{{ $assignment->title }}</p>
+                        <p class="muted">{{ $assignment->course->name }}</p>
+                    </div>
+                    <div class="deadline-meta">
+                        <span class="deadline-time">{{ $assignment->due_at->translatedFormat('d M, H:i') }}</span>
+                        <span class="deadline-status {{ $submission ? ($submission->is_late ? 'is-late' : 'is-submitted') : 'is-pending' }}">
+                            {{ !$submission ? 'Sisa '.$remaining->days.' hari '.$remaining->h.' jam' : ($submission->is_late ? 'Terkumpul terlambat' : 'Terkumpul tepat waktu') }}
+                        </span>
+                    </div>
+                    <a class="deadline-link" href="{{ route('dosen.assignments.show', $assignment) }}" aria-label="Lihat {{ $assignment->title }}">Lihat tugas</a>
                 </article>
             @empty
                 <x-empty-state title="Tidak ada tugas aktif mendatang" />

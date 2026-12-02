@@ -1,10 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -21,8 +22,8 @@ class AuthController extends Controller
             return response()->json([
                 'message' => 'Data yang diberikan tidak valid.',
                 'errors' => [
-                    'email' => ['The provided credentials do not match our records.']
-                ]
+                    'email' => ['The provided credentials do not match our records.'],
+                ],
             ], 422);
         }
 
@@ -36,27 +37,28 @@ class AuthController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
-                ]
-            ]
+                ],
+            ],
         ]);
     }
 
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
+
         return response()->json(null, 204);
     }
 
-   // Menampilkan profil pengguna yang sedang login (API)
+    // Menampilkan profil pengguna yang sedang login (API)
     public function me(Request $request)
     {
         return response()->json([
             'data' => [
-                'id'    => $request->user()->id,
-                'name'  => $request->user()->name,
+                'id' => $request->user()->id,
+                'name' => $request->user()->name,
                 'email' => $request->user()->email,
-                'role'  => $request->user()->role,
-            ]
+                'role' => $request->user()->role,
+            ],
         ]);
     }
 }

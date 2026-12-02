@@ -17,7 +17,7 @@
                     @foreach ($assignment->submissions as $studentSubmission)
                         <tr>
                             <td data-label="Mahasiswa">{{ $studentSubmission->student->name }}</td>
-                            <td data-label="Waktu kumpul">{{ $studentSubmission->submitted_at->format('d M Y, H:i') }}</td>
+                            <td data-label="Waktu kumpul">{{ $studentSubmission->submitted_at->translatedFormat('d M Y, H:i') }}</td>
                             <td data-label="Status"><x-badge :variant="$studentSubmission->is_late ? 'danger' : 'success'">{{ $studentSubmission->is_late ? 'Terlambat' : 'Tepat waktu' }}</x-badge></td>
                             <td data-label="Nilai">
                                 @if ($studentSubmission->grade)

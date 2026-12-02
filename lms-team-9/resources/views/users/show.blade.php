@@ -11,7 +11,7 @@
             <dt>Email</dt><dd>{{ $user->email }}</dd>
             <dt>NIM/NIP</dt><dd>{{ $user->nim_nip ?? '—' }}</dd>
             <dt>Peran</dt><dd><x-badge variant="info">{{ ucfirst($user->role) }}</x-badge></dd>
-            <dt>Terdaftar</dt><dd>{{ $user->created_at->format('d M Y, H:i') }}</dd>
+            <dt>Terdaftar</dt><dd>{{ $user->created_at->translatedFormat('d M Y, H:i') }}</dd>
         </dl>
         <a href="{{ route('admin.users.index') }}">Kembali ke daftar pengguna</a>
     </x-card>

@@ -25,15 +25,15 @@ class GradeNotification extends Notification
         $course = $assignment?->course;
 
         return [
-            'type'             => 'grade_recorded',
-            'grade_id'         => $this->grade->id,
-            'submission_id'    => $this->grade->submission_id,
-            'assignment_id'    => $submission?->assignment_id,
+            'type' => 'grade_recorded',
+            'grade_id' => $this->grade->id,
+            'submission_id' => $this->grade->submission_id,
+            'assignment_id' => $submission?->assignment_id,
             'assignment_title' => $assignment?->title ?? 'Tugas',
-            'course_name'      => $course?->name ?? 'Mata Kuliah',
-            'title'            => 'Nilai Tugas Diberikan',
-            'message'          => 'Nilai tugas "' . ($assignment?->title ?? 'Tugas') . '" telah keluar.',
-            'url'              => $assignment ? route('dosen.assignments.show', $assignment) : '#',
+            'course_name' => $course?->name ?? 'Mata Kuliah',
+            'title' => 'Nilai Tugas Diberikan',
+            'message' => 'Nilai tugas "'.($assignment?->title ?? 'Tugas').'" telah keluar.',
+            'url' => $assignment ? route('dosen.assignments.show', $assignment) : '#',
         ];
     }
 }
