@@ -69,7 +69,7 @@ class ApiSubmissionAuthorizationTest extends TestCase
         Sanctum::actingAs($student);
 
         $this->getJson("/api/v1/submissions/{$submission->id}")->assertForbidden();
-        $this->postJson("/api/v1/assignments/{$assignment->id}/submissions")->assertForbidden();
+    $this->postJson("/api/v1/assignments/{$assignment->id}/submissions")->assertForbidden();
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
         $this->postJson("/api/v1/assignments/{$draft->id}/submissions")->assertForbidden();
     }

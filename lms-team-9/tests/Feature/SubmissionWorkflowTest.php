@@ -35,7 +35,11 @@ class SubmissionWorkflowTest extends TestCase
         $this->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('first.pdf', 30, 'application/pdf'),
             'note' => 'Versi pertama',
+<<<<<<< HEAD
         ])->assertRedirect(route('mahasiswa.assignments.show', $assignment));
+=======
+    ])->assertRedirect(route('dosen.assignments.show', $assignment));
+>>>>>>> 8fe9688b2802822e9fe22b4d2aa772872caf9dd6
 
         $submission = Submission::where('assignment_id', $assignment->id)->firstOrFail();
         $firstPath = $submission->file_path;
@@ -69,7 +73,7 @@ class SubmissionWorkflowTest extends TestCase
             ->assertSee('Kumpul Tugas');
         $this->post("/mahasiswa/assignments/{$lateAllowed->id}/submissions", [
             'file' => UploadedFile::fake()->create('late.pdf', 10, 'application/pdf'),
-        ])->assertRedirect();
+    ])->assertRedirect();
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $lateAllowed->id,
             'user_id' => $student->id,
@@ -112,7 +116,7 @@ class SubmissionWorkflowTest extends TestCase
             ->assertForbidden();
         $this->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('no-access.pdf', 10, 'application/pdf'),
-        ])->assertForbidden();
+    ])->assertForbidden();
 
         $this->actingAs($student)
             ->get("/dosen/assignments/{$draft->id}")
@@ -169,7 +173,7 @@ class SubmissionWorkflowTest extends TestCase
         $response = $this->post("/api/v1/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('api.pdf', 20, 'application/pdf'),
             'note' => 'API submission',
-        ], ['Accept' => 'application/json'])->assertCreated()
+    ], ['Accept' => 'application/json'])->assertCreated()
             ->assertJsonPath('data.user_id', $student->id)
             ->assertJsonPath('data.original_name', 'api.pdf')
             ->assertJsonPath('data.is_late', false);
@@ -212,7 +216,7 @@ class SubmissionWorkflowTest extends TestCase
 
         $this->actingAs($student)->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('replacement.pdf', 10, 'application/pdf'),
-        ])->assertSessionHasErrors('file');
+    ])->assertSessionHasErrors('file');
         $this->assertSame('graded.pdf', $submission->fresh()->original_name);
     }
 
