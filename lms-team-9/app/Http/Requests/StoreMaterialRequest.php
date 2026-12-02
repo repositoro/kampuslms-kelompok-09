@@ -21,7 +21,6 @@ class StoreMaterialRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'type' => ['required', Rule::in(['file', 'link'])],
             'file' => [
-                Rule::requiredIf(fn () => $this->input('type') === 'file'),
                 'nullable',
                 'file',
                 'mimes:pdf,pptx,ppt,docx,doc',
@@ -43,7 +42,6 @@ class StoreMaterialRequest extends FormRequest
         return [
             'title.required' => 'Judul materi wajib diisi.',
             'type.required' => 'Pilih jenis materi (berkas atau tautan).',
-            'file.required_if' => 'Berkas materi wajib diunggah jika memilih opsi berkas.',
             'file.mimes' => 'Format berkas harus berupa PDF, PPT, PPTX, DOC, atau DOCX.',
             'file.max' => 'Ukuran berkas maksimal adalah 20 MB.',
             'external_url.required_if' => 'Tautan eksternal wajib diisi jika memilih opsi tautan.',

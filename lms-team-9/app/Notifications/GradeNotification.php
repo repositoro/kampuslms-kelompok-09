@@ -33,7 +33,7 @@ class GradeNotification extends Notification
             'course_name' => $course?->name ?? 'Mata Kuliah',
             'title' => 'Nilai Tugas Diberikan',
             'message' => 'Nilai tugas "'.($assignment?->title ?? 'Tugas').'" telah keluar.',
-            'url' => $assignment ? route('dosen.assignments.show', $assignment) : '#',
+            'url' => $assignment ? route('mahasiswa.assignments.show', $assignment, false) : null,
         ];
     }
 }

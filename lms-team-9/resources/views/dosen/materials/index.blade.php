@@ -31,7 +31,7 @@
                         <td data-label="Ditambahkan">{{ $material->created_at->translatedFormat('d M Y') }}</td>
                         <td data-label="Aksi">
                             <div class="record-actions">
-                                @if ($material->type === 'file')
+                                @if ($material->file_path)
                                     <a href="{{ route('materials.download', $material) }}">Unduh</a>
                                 @elseif ($material->safeExternalUrl())
                                     <a href="{{ $material->safeExternalUrl() }}">Buka tautan</a>

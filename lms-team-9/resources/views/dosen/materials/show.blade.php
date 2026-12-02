@@ -7,7 +7,7 @@
     </x-page-header>
     <x-card>
         <p class="prose">{{ $material->description ?: 'Tidak ada deskripsi.' }}</p>
-        @if ($material->type === 'file')
+        @if ($material->file_path)
             <a class="button button--primary" href="{{ route('materials.download', $material) }}">Unduh materi</a>
         @elseif ($material->safeExternalUrl())
             <a class="button button--primary" href="{{ $material->safeExternalUrl() }}" rel="noopener noreferrer">Buka tautan</a>

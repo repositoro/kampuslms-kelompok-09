@@ -49,6 +49,33 @@ class AssignmentCrudTest extends TestCase
         $this->assertDatabaseMissing('assignments', ['id' => $assignmentId]);
     }
 
+    public function test_unchecked_late_submission_option_is_saved_as_false_on_create_and_update(): void
+    {
+        $lecturer = User::factory()->create(['role' => 'dosen']);
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $this->actingAs($lecturer);
+
+        $this->get("/dosen/courses/{$course->id}/assignments/create")
+            ->assertOk()
+            ->assertSee('name="allow_late" value="0"', false);
+
+        $this->post("/dosen/courses/{$course->id}/assignments", [
+            'title' => 'Pengumpulan Tepat Waktu',
+            'instructions' => 'Kumpulkan sebelum tenggat.',
+            'due_at' => now()->addDay()->format('Y-m-d H:i:s'),
+            'allow_late' => '0',
+            'status' => 'draft',
+        ])->assertRedirect();
+
+        $assignment = Assignment::where('title', 'Pengumpulan Tepat Waktu')->firstOrFail();
+        $this->assertFalse($assignment->allow_late);
+
+        $this->put("/dosen/assignments/{$assignment->id}", [
+            'allow_late' => '0',
+        ])->assertRedirect();
+        $this->assertFalse($assignment->fresh()->allow_late);
+    }
+
     public function test_other_lecturer_cannot_create_or_update_course_assignments(): void
     {
         $owner = User::factory()->create(['role' => 'dosen']);

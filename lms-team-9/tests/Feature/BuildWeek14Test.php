@@ -308,7 +308,7 @@ class BuildWeek14Test extends TestCase
         $this->actingAs($student)->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('jawaban.pdf', 30, 'application/pdf'),
             'note' => 'Jawaban saya.',
-        ])->assertRedirect(route('dosen.assignments.show', $assignment));
+        ])->assertRedirect(route('mahasiswa.assignments.show', $assignment));
 
         $submission = Submission::where('assignment_id', $assignment->id)->firstOrFail();
         $this->assertSame($student->id, $submission->user_id);

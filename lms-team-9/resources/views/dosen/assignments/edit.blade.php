@@ -26,6 +26,7 @@
                 </x-form-field>
             </div>
             <div class="checkbox-row">
+                <input type="hidden" name="allow_late" value="0">
                 <input id="allow_late" name="allow_late" type="checkbox" value="1" @checked(old('allow_late', $assignment->allow_late))>
                 <label for="allow_late">Izinkan pengumpulan terlambat</label>
             </div>

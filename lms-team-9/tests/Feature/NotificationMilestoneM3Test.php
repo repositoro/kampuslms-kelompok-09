@@ -66,6 +66,37 @@ class NotificationMilestoneM3Test extends TestCase
         });
     }
 
+    public function test_assignment_notification_url_is_relative_and_legacy_host_is_not_used(): void
+    {
+        $lecturer = User::factory()->create(['role' => 'dosen']);
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+        $assignment = Assignment::factory()->active()->create([
+            'course_id' => $course->id,
+            'created_by' => $lecturer->id,
+        ]);
+
+        $data = (new NewAssignmentNotification($assignment))->toDatabase($student);
+        $this->assertSame(route('mahasiswa.assignments.show', $assignment, false), $data['url']);
+        $this->assertStringNotContainsString('localhost', $data['url']);
+
+        $student->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => NewAssignmentNotification::class,
+            'data' => [
+                ...$data,
+                'url' => 'http://localhost/old/assignment/url',
+            ],
+        ]);
+
+        $this->actingAs($student)
+            ->get('/notifications')
+            ->assertOk()
+            ->assertSee('href="'.route('mahasiswa.assignments.show', $assignment).'"', false)
+            ->assertDontSee('localhost');
+    }
+
     public function test_grade_recorded_dispatches_event_and_notifies_student_with_safe_payload(): void
     {
         Notification::fake();

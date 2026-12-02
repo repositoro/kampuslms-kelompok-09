@@ -6,6 +6,8 @@
 
     <x-page-header title="{{ $assignment->title }}" subtitle="Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}" />
 
+    @php($isPastDue = now()->greaterThan($assignment->due_at))
+
     <div class="dashboard-grid">
         {{-- Deskripsi & Informasi Tugas --}}
         <x-card title="Instruksi Tugas">
@@ -52,9 +54,12 @@
             @endif
 
             {{-- Formulir Unggah Berkas (Hanya jika belum mengumpulkan) --}}
-            @if (!$submission)
+            @if (!$submission && (!$isPastDue || $assignment->allow_late))
                 <form action="{{ route('mahasiswa.assignments.submissions.store', $assignment) }}" method="POST" enctype="multipart/form-data" class="form-stack">
                     @csrf
+                    @if ($isPastDue)
+                        <x-alert variant="warning">Pengumpulan ini akan tercatat sebagai terlambat.</x-alert>
+                    @endif
 
                     <x-form-field name="file" label="Unggah Berkas Jawaban" hint="Format PDF, DOC, DOCX, ZIP, atau RAR. Maksimal 20 MB." :required="true">
                         <x-file-input id="file" name="file" accept=".pdf,.doc,.docx,.zip,.rar" required />
@@ -68,6 +73,9 @@
                         <x-button>Kumpulkan Tugas</x-button>
                     </div>
                 </form>
+            @elseif (!$submission && $isPastDue && !$assignment->allow_late)
+                <x-alert variant="error">Tenggat telah lewat dan tugas tidak menerima pengumpulan terlambat.</x-alert>
+                <button class="button button--primary" type="button" disabled>Pengumpulan ditutup</button>
             @else
                 <p class="muted mt-3">✓ Tugas ini telah dikumpulkan dan tidak dapat dikumpulkan ulang.</p>
             @endif

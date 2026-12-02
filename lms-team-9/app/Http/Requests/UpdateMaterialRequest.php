@@ -22,8 +22,7 @@ class UpdateMaterialRequest extends FormRequest
             'description' => ['sometimes', 'nullable', 'string'],
             'type' => ['sometimes', 'required', Rule::in(['file', 'link'])],
             'file' => [
-                Rule::requiredIf(fn () => $this->input('type', $material->type) === 'file'
-                    && ($material->type !== 'file' || ! $material->file_path)),
+                'nullable',
                 'file',
                 'mimes:pdf,pptx',
                 'extensions:pdf,pptx',

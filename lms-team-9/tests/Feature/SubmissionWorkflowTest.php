@@ -35,7 +35,7 @@ class SubmissionWorkflowTest extends TestCase
         $this->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('first.pdf', 30, 'application/pdf'),
             'note' => 'Versi pertama',
-        ])->assertRedirect(route('dosen.assignments.show', $assignment));
+        ])->assertRedirect(route('mahasiswa.assignments.show', $assignment));
 
         $submission = Submission::where('assignment_id', $assignment->id)->firstOrFail();
         $firstPath = $submission->file_path;
@@ -47,7 +47,7 @@ class SubmissionWorkflowTest extends TestCase
         $this->post("/mahasiswa/assignments/{$assignment->id}/submissions", [
             'file' => UploadedFile::fake()->create('replacement.pdf', 40, 'application/pdf'),
             'note' => 'Versi kedua',
-        ])->assertRedirect(route('dosen.assignments.show', $assignment));
+        ])->assertRedirect(route('mahasiswa.assignments.show', $assignment));
 
         $submission->refresh();
         $this->assertSame(1, Submission::where('assignment_id', $assignment->id)->count());
@@ -86,6 +86,10 @@ class SubmissionWorkflowTest extends TestCase
             ->assertOk()
             ->assertDontSee('Kumpul Tugas')
             ->assertSee('Batas waktu pengumpulan telah lewat.');
+        $this->get("/mahasiswa/assignments/{$lateDisallowed->id}")
+            ->assertOk()
+            ->assertDontSee('name="file"', false)
+            ->assertSee('Pengumpulan ditutup');
         $this->from("/dosen/assignments/{$lateDisallowed->id}")
             ->post("/mahasiswa/assignments/{$lateDisallowed->id}/submissions", [
                 'file' => UploadedFile::fake()->create('too-late.pdf', 10, 'application/pdf'),

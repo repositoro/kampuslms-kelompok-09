@@ -88,9 +88,9 @@
                     @endif
                 </div>
                 <div>
-                    @if ($material->type === 'file')
+                    @if ($material->file_path)
                         <a class="button button--small" href="{{ route('materials.download', $material) }}">Unduh berkas</a>
-                    @else
+                    @elseif ($material->safeExternalUrl())
                         <a class="button button--secondary button--small" href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer">Buka tautan</a>
                     @endif
                 </div>

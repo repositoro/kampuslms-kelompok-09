@@ -70,7 +70,7 @@ class MaterialFileAccessTest extends TestCase
         ])->assertUnprocessable();
     }
 
-    public function test_material_updates_require_a_file_when_switching_to_file_and_delete_is_authorized(): void
+    public function test_materials_can_be_text_only_and_delete_is_authorized(): void
     {
         $lecturer = User::factory()->create(['role' => 'dosen']);
         $otherLecturer = User::factory()->create(['role' => 'dosen']);
@@ -93,7 +93,12 @@ class MaterialFileAccessTest extends TestCase
 
         $this->putJson("/api/v1/materials/{$material->id}", [
             'type' => 'file',
-        ])->assertUnprocessable()->assertJsonValidationErrors('file');
+        ])->assertOk()->assertJsonPath('data.file_path', null);
+        $this->assertDatabaseHas('materials', [
+            'id' => $material->id,
+            'type' => 'file',
+            'file_path' => null,
+        ]);
 
         Sanctum::actingAs($otherLecturer);
         $this->deleteJson("/api/v1/materials/{$material->id}")->assertForbidden();
@@ -102,6 +107,43 @@ class MaterialFileAccessTest extends TestCase
         Sanctum::actingAs($admin);
         $this->deleteJson("/api/v1/materials/{$material->id}")->assertNoContent();
         $this->assertDatabaseMissing('materials', ['id' => $material->id]);
+    }
+
+    public function test_lecturer_can_create_and_edit_text_only_material_without_download_links(): void
+    {
+        $lecturer = User::factory()->create(['role' => 'dosen']);
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $course->students()->attach($student->id, ['enrolled_at' => now()]);
+
+        $this->actingAs($lecturer)
+            ->post("/dosen/courses/{$course->id}/materials", [
+                'title' => 'Catatan Minggu Pertama',
+                'description' => 'Materi berupa teks tanpa lampiran.',
+                'type' => 'file',
+            ])->assertRedirect();
+
+        $material = Material::where('title', 'Catatan Minggu Pertama')->firstOrFail();
+        $this->assertNull($material->file_path);
+        $this->assertNull($material->original_name);
+
+        $this->put("/dosen/materials/{$material->id}", [
+            'title' => 'Catatan Diperbarui',
+            'type' => 'file',
+            'description' => 'Konten teks yang diperbarui.',
+        ])->assertRedirect();
+
+        $this->assertSame('Catatan Diperbarui', $material->fresh()->title);
+        $this->actingAs($student)
+            ->get("/dosen/materials/{$material->id}")
+            ->assertOk()
+            ->assertSee('Konten teks yang diperbarui.')
+            ->assertDontSee('Unduh materi');
+
+        $this->actingAs($lecturer)
+            ->get("/courses/{$course->id}")
+            ->assertOk()
+            ->assertDontSee('Unduh berkas');
     }
 
     public function test_external_material_links_only_allow_http_schemes_and_hide_unsafe_legacy_links(): void

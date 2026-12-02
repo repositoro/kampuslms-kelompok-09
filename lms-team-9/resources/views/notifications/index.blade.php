@@ -32,7 +32,17 @@
 
                 <div class="notification-actions">
                     @if (isset($notification->data['url']))
-                        <a class="button button--secondary button--small" href="{{ $notification->data['url'] }}">Buka</a>
+                        @php
+                            $notificationUrl = match ($notification->data['type'] ?? null) {
+                                'assignment_published', 'grade_recorded' => isset($notification->data['assignment_id'])
+                                    ? route('mahasiswa.assignments.show', $notification->data['assignment_id'])
+                                    : null,
+                                default => $notification->data['url'],
+                            };
+                        @endphp
+                        @if ($notificationUrl)
+                            <a class="button button--secondary button--small" href="{{ $notificationUrl }}">Buka</a>
+                        @endif
                     @endif
 
                     @if (!$notification->read_at)

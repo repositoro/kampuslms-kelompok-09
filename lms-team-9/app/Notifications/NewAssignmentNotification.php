@@ -26,7 +26,7 @@ class NewAssignmentNotification extends Notification
             'title' => $this->assignment->title,
             'due_at' => $this->assignment->due_at?->toIso8601String(),
             'message' => 'Tugas baru: '.$this->assignment->title,
-            'url' => route('dosen.assignments.show', $this->assignment),
+            'url' => route('mahasiswa.assignments.show', $this->assignment, false),
         ];
     }
 }
