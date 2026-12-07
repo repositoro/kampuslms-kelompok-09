@@ -1,15 +1,18 @@
 <x-layout title="Detail Tugas - {{ $assignment->title }}">
+    <a class="back-link" href="{{ route('tasks.index') }}">
+        <span aria-hidden="true">←</span> Kembali ke tugas
+    </a>
     <x-breadcrumb>
         <a href="{{ route('courses.show', $assignment->course) }}">{{ $assignment->course->name }}</a>
         <span>{{ $assignment->title }}</span>
     </x-breadcrumb>
 
-    <x-page-header title="{{ $assignment->title }}" subtitle="Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}" />
+    <x-page-header title="{{ $assignment->title }}" subtitle="{{ $assignment->course->code }} · Tenggat {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}" />
 
     <div class="dashboard-grid">
         {{-- Deskripsi & Informasi Tugas --}}
         <x-card title="Instruksi Tugas">
-            <p>{{ $assignment->description ?: 'Tidak ada deskripsi tambahan.' }}</p>
+            <p>{{ $assignment->instructions ?: 'Tidak ada instruksi tambahan.' }}</p>
             <p><strong>Skor Maksimal:</strong> {{ $assignment->max_score }}</p>
             <p><strong>Izinkan Keterlambatan:</strong> {{ $assignment->allow_late ? 'Ya' : 'Tidak' }}</p>
         </x-card>
@@ -21,17 +24,19 @@
             @if ($submission)
                 <div class="mb-4">
                     <p><strong>Status:</strong></p>
-                    <x-badge :variant="$submission->grade ? 'success' : ($submission->is_late ? 'danger' : 'info')">
-                        {{ $submission->grade ? 'Sudah Dinilai' : ($submission->is_late ? 'Terkumpul Terlambat' : 'Terkumpul Tepat Waktu') }}
-                    </x-badge>
+                    <span class="status-indicator {{ $submission->grade ? 'status-indicator--done' : ($submission->is_late ? 'status-indicator--urgent' : 'status-indicator--soon') }}">
+                        {{ $submission->grade ? 'Dinilai' : ($submission->is_late ? 'Dikumpulkan terlambat' : 'Dikumpulkan tepat waktu') }}
+                    </span>
 
                     <div class="mt-3 form-stack">
                         <p class="muted">Berkas terunggah: <strong>{{ $submission->original_name }}</strong></p>
                         <p class="muted">Waktu dikirim: {{ $submission->submitted_at->translatedFormat('d M Y, H:i') }}</p>
 
-                        {{-- Tombol Unduh Jawaban Saya --}}
                         @if ($submission->file_path)
-                            <div>
+                            <div class="cluster">
+                                <a href="{{ route('submissions.preview', $submission) }}" class="button button--primary button--small">
+                                    Pratinjau Jawaban Saya
+                                </a>
                                 <a href="{{ route('submissions.download', $submission) }}" class="button button--secondary button--small">
                                     Unduh Berkas Saya
                                 </a>
@@ -52,7 +57,7 @@
             @endif
 
             {{-- Formulir Unggah Berkas (Hanya jika belum mengumpulkan) --}}
-            @if (!$submission)
+            @if ($canSubmit)
                 <form action="{{ route('mahasiswa.assignments.submissions.store', $assignment) }}" method="POST" enctype="multipart/form-data" class="form-stack">
                     @csrf
 
@@ -64,12 +69,16 @@
                         <x-textarea id="note" name="note">{{ old('note') }}</x-textarea>
                     </x-form-field>
 
+                    @include('submissions.local-preview')
+
                     <div class="cluster mt-3">
                         <x-button>Kumpulkan Tugas</x-button>
                     </div>
                 </form>
-            @else
+            @elseif ($submission)
                 <p class="muted mt-3">✓ Tugas ini telah dikumpulkan dan tidak dapat dikumpulkan ulang.</p>
+            @else
+                <p class="muted mt-3">Batas waktu pengumpulan telah lewat; tugas ini tidak menerima pengumpulan terlambat.</p>
             @endif
         </x-card>
     </div>

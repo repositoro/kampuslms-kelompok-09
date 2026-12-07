@@ -14,31 +14,54 @@ class CourseController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:draft,active,archived'],
+        ]);
 
         $courses = Course::query()
             ->forUser($user)
             ->with('lecturer')
+            ->withCount('students')
+            ->withCount(['assignments as published_assignments_count' => fn ($query) => $query->where('status', 'published')])
+            ->when($user->role === 'mahasiswa', fn ($query) => $query->withCount([
+                'assignments as submitted_assignments_count' => fn ($assignments) => $assignments
+                    ->where('status', 'published')
+                    ->whereHas('submissions', fn ($submissions) => $submissions->where('user_id', $user->id)),
+            ]))
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(function ($courses) use ($search) {
+                $courses->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%");
+            }))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
 
-        return view('courses.index', compact('courses'));
+        return view('courses.index', compact('courses', 'filters'));
     }
 
-    public function show(Course $course)
+    public function show(Request $request, Course $course)
     {
         Gate::authorize('view', $course);
 
-        $user = request()->user();
-        $course->load('lecturer');
+        $user = $request->user();
+        $tab = $request->validate([
+            'tab' => ['nullable', 'in:materials,tasks,participants'],
+        ])['tab'] ?? 'all';
+        $showMaterials = in_array($tab, ['all', 'materials'], true);
+        $showTasks = in_array($tab, ['all', 'tasks'], true);
+        $showParticipants = in_array($tab, ['all', 'participants'], true);
+        $course->load('lecturer')->loadCount('students');
         $canManageEnrollment = Gate::allows('manageEnrollment', $course);
-        $students = $canManageEnrollment
+        $students = $canManageEnrollment && $showParticipants
             ? $course->students()
                 ->where('role', 'mahasiswa')
                 ->orderBy('name')
                 ->paginate(10, ['users.id', 'users.name', 'users.email'], 'students_page')
                 ->withQueryString()
             : collect();
-        $availableStudents = $canManageEnrollment
+        $availableStudents = $canManageEnrollment && $showParticipants
             ? User::query()
                 ->where('role', 'mahasiswa')
                 ->whereDoesntHave('courses', fn ($query) => $query->where('courses.id', $course->id))
@@ -46,10 +69,9 @@ class CourseController extends Controller
                 ->paginate(10, ['id', 'name', 'email'], 'available_students_page')
                 ->withQueryString()
             : collect();
-        $materials = $course->materials()
-            ->latest()
-            ->paginate(10, ['*'], 'materials_page')
-            ->withQueryString();
+        $materials = $showMaterials
+            ? $course->materials()->latest()->paginate(10, ['*'], 'materials_page')->withQueryString()
+            : collect();
         $assignmentsQuery = $course->assignments();
         if ($user->role === 'mahasiswa') {
             $assignmentsQuery
@@ -58,10 +80,9 @@ class CourseController extends Controller
                     ->where('user_id', $user->id)
                     ->with('grade')]);
         }
-        $assignments = $assignmentsQuery
-            ->latest()
-            ->paginate(10, ['*'], 'assignments_page')
-            ->withQueryString();
+        $assignments = $showTasks
+            ? $assignmentsQuery->latest()->paginate(10, ['*'], 'assignments_page')->withQueryString()
+            : collect();
 
         return view('courses.show', compact(
             'course',
@@ -70,6 +91,10 @@ class CourseController extends Controller
             'students',
             'materials',
             'assignments',
+            'tab',
+            'showMaterials',
+            'showTasks',
+            'showParticipants',
         ));
     }
 

@@ -1,6 +1,7 @@
 <x-layout title="Kalender Akademik">
     <x-page-header title="Kalender" subtitle="Tenggat tugas dan acara akademik dalam satu tampilan.">
         <x-slot:actions>
+            <a class="button button--primary" href="{{ route('calendar.export.excel', request()->query()) }}">Ekspor ke Excel</a>
             <a class="button button--secondary" href="{{ route('calendar.export') }}">Ekspor .ics</a>
             @if (auth()->user()->role === 'admin')
                 <a class="button button--primary" href="{{ route('admin.academic-events.create') }}">Acara baru</a>
@@ -71,12 +72,19 @@
                         role="gridcell"
                         @if ($isToday) aria-current="date" @endif
                     >
-                        <time class="calendar-date" datetime="{{ $date->toDateString() }}">{{ $date->day }}</time>
+                        <a class="calendar-day-link" href="{{ route('calendar.index', ['view' => 'day', 'date' => $date->toDateString(), 'month' => $month->format('Y-m'), 'course_id' => $selectedCourseId]) }}" aria-label="Lihat agenda {{ $date->locale('id')->translatedFormat('l, d F Y') }}" @if($isSelectedDate) aria-current="date" @endif>
+                            <time class="calendar-date" datetime="{{ $date->toDateString() }}">{{ $date->day }}</time>
+                        </a>
                         <ul class="calendar-events">
                             @foreach ($day['assignments'] as $assignment)
+                                @php
+                                    $dotClass = $assignment->due_at->isPast()
+                                        ? 'calendar-event-dot--urgent'
+                                        : ($assignment->due_at->lessThanOrEqualTo(now()->addDays(3)) ? 'calendar-event-dot--soon' : '');
+                                @endphp
                                 <li>
                                     <a class="calendar-event" href="{{ route($assignmentRoute, $assignment) }}">
-                                        <span class="calendar-event-dot" aria-hidden="true"></span>
+                                        <span class="calendar-event-dot {{ $dotClass }}" aria-hidden="true"></span>
                                         <span class="calendar-event-content">
                                             <span class="calendar-event-title">{{ $assignment->title }}</span>
                                             <span class="calendar-event-course">{{ $assignment->course->code }} · {{ $assignment->due_at->translatedFormat('H:i') }}</span>
@@ -108,5 +116,41 @@
                 {{ $courses->isEmpty() ? 'Belum ada mata kuliah atau acara untuk ditampilkan.' : ($view === 'day' ? 'Tidak ada agenda pada tanggal ini.' : 'Tidak ada agenda pada rentang tanggal ini.') }}
             </p>
         @endif
+    </section>
+
+    @php
+        $selectedAssignments = $assignments->get($selectedDate->toDateString(), collect());
+        $selectedEvents = $events->get($selectedDate->toDateString(), collect());
+    @endphp
+    <section class="calendar-agenda" aria-labelledby="selected-agenda-title">
+        <h2 id="selected-agenda-title">Agenda · {{ $selectedDate->locale('id')->translatedFormat('l, d F Y') }}</h2>
+        <div class="calendar-agenda-card agenda-list">
+            @forelse ($selectedAssignments as $assignment)
+                <a class="agenda-row" href="{{ route($assignmentRoute, $assignment) }}">
+                    <div>
+                        <span class="course-code">{{ $assignment->course->code }}</span>
+                        <h3>{{ $assignment->title }}</h3>
+                        <p>{{ $assignment->course->name }} · Tenggat {{ $assignment->due_at->translatedFormat('H:i') }}</p>
+                    </div>
+                    <span class="status-indicator {{ $assignment->due_at->isPast() ? 'status-indicator--urgent' : ($assignment->due_at->lessThanOrEqualTo(now()->addDays(3)) ? 'status-indicator--soon' : '') }}">
+                        {{ $assignment->due_at->isPast() ? 'Terlewat' : 'Tenggat tugas' }}
+                    </span>
+                </a>
+            @empty
+                @if ($selectedEvents->isEmpty())
+                    <p class="muted">Tidak ada agenda pada tanggal ini.</p>
+                @endif
+            @endforelse
+            @foreach ($selectedEvents as $event)
+                <div class="agenda-row">
+                    <div>
+                        <span class="course-code">Acara akademik</span>
+                        <h3>{{ $event->title }}</h3>
+                        <p>{{ $event->start_at->translatedFormat('H:i') }}@if($event->location) · {{ $event->location }}@endif</p>
+                    </div>
+                    <span class="status-indicator">Agenda</span>
+                </div>
+            @endforeach
+        </div>
     </section>
 </x-layout>

@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\AcademicEvent;
 use App\Models\Assignment;
-use App\Models\Course;
+use App\Services\CalendarAgenda;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 class CalendarController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, CalendarAgenda $calendarAgenda)
     {
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
@@ -21,45 +21,29 @@ class CalendarController extends Controller
         $view = $validated['view'] ?? 'month';
         $selectedDate = CarbonImmutable::createFromFormat('!Y-m-d', $validated['date'] ?? now()->toDateString());
         $user = $request->user();
-        $courses = Course::query()
-            ->forUser($user)
-            ->orderBy('name')
-            ->get();
         $assignmentRoute = match ($user->role) {
             'admin' => 'dosen.assignments.show',
             'dosen' => 'dosen.assignments.show',
             'mahasiswa' => 'mahasiswa.assignments.show',
             default => abort(403),
         };
-        $selectedCourseId = $validated['course_id'] ?? null;
-
-        if ($selectedCourseId !== null && ! $courses->contains('id', (int) $selectedCourseId)) {
-            abort(404);
-        }
+        $selectedCourseId = isset($validated['course_id']) ? (int) $validated['course_id'] : null;
 
         $month = $view === 'day'
             ? $selectedDate->startOfMonth()
             : CarbonImmutable::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'));
+        if ($view === 'month' && $selectedDate->format('Y-m') !== $month->format('Y-m')) {
+            $selectedDate = $month->startOfMonth();
+        }
         $gridStart = $month->startOfMonth()->startOfWeek(CarbonImmutable::SUNDAY);
         $gridEnd = $month->endOfMonth()->endOfWeek(CarbonImmutable::SATURDAY);
         $periodStart = $view === 'day' ? $selectedDate : $gridStart;
         $periodEnd = $view === 'day' ? $selectedDate : $gridEnd;
-        $courseIds = $selectedCourseId === null
-            ? $courses->modelKeys()
-            : [(int) $selectedCourseId];
-
-        $assignments = Assignment::query()
-            ->with('course')
-            ->whereIn('course_id', $courseIds)
-            ->whereBetween('due_at', [$periodStart->startOfDay(), $periodEnd->endOfDay()])
-            ->when($user->role === 'mahasiswa', fn ($query) => $query->where('status', 'published'))
-            ->orderBy('due_at')
-            ->get()
+        $agenda = $calendarAgenda->forRange($user, $periodStart, $periodEnd, $selectedCourseId);
+        $courses = $agenda['courses'];
+        $assignments = $agenda['assignments']
             ->groupBy(fn (Assignment $assignment) => $assignment->due_at->toDateString());
-        $events = AcademicEvent::query()
-            ->whereBetween('start_at', [$periodStart->startOfDay(), $periodEnd->endOfDay()])
-            ->orderBy('start_at')
-            ->get()
+        $events = $agenda['events']
             ->groupBy(fn (AcademicEvent $event) => $event->start_at->toDateString());
 
         $days = [];

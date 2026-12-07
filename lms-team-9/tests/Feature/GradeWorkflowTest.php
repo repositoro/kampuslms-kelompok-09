@@ -41,7 +41,7 @@ class GradeWorkflowTest extends TestCase
         ]);
         $this->get("/dosen/assignments/{$assignment->id}")
             ->assertOk()
-            ->assertSee('Ubah Nilai');
+            ->assertSee('Perbarui');
     }
 
     public function test_api_put_upserts_grade_and_returns_created_then_ok(): void
