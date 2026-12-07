@@ -32,6 +32,9 @@ class CalendarController extends Controller
         $month = $view === 'day'
             ? $selectedDate->startOfMonth()
             : CarbonImmutable::createFromFormat('!Y-m', $validated['month'] ?? now()->format('Y-m'));
+        if ($view === 'month' && $selectedDate->format('Y-m') !== $month->format('Y-m')) {
+            $selectedDate = $month->startOfMonth();
+        }
         $gridStart = $month->startOfMonth()->startOfWeek(CarbonImmutable::SUNDAY);
         $gridEnd = $month->endOfMonth()->endOfWeek(CarbonImmutable::SATURDAY);
         $periodStart = $view === 'day' ? $selectedDate : $gridStart;

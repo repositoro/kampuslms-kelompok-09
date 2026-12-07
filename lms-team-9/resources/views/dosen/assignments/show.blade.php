@@ -137,7 +137,7 @@
                                             <x-form-field name="feedback" id="feedback-{{ $studentSubmission->id }}" label="Umpan balik">
                                                 <x-textarea id="feedback-{{ $studentSubmission->id }}" name="feedback">{{ old('feedback', $studentSubmission->grade?->feedback) }}</x-textarea>
                                             </x-form-field>
-                                            <button class="button button--primary" type="submit">{{ $studentSubmission->grade ? 'Ubah Nilai' : 'Beri Nilai' }}</button>
+                                            <button class="button button--primary" type="submit">{{ $studentSubmission->grade ? 'Perbarui' : 'Beri Nilai' }}</button>
                                         </form>
                                     </td>
                                 </tr>

@@ -1,15 +1,18 @@
 <x-layout title="Detail Tugas - {{ $assignment->title }}">
+    <a class="back-link" href="{{ route('tasks.index') }}">
+        <span aria-hidden="true">←</span> Kembali ke tugas
+    </a>
     <x-breadcrumb>
         <a href="{{ route('courses.show', $assignment->course) }}">{{ $assignment->course->name }}</a>
         <span>{{ $assignment->title }}</span>
     </x-breadcrumb>
 
-    <x-page-header title="{{ $assignment->title }}" subtitle="Tenggat: {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}" />
+    <x-page-header title="{{ $assignment->title }}" subtitle="{{ $assignment->course->code }} · Tenggat {{ $assignment->due_at->translatedFormat('d M Y, H:i') }}" />
 
     <div class="dashboard-grid">
         {{-- Deskripsi & Informasi Tugas --}}
         <x-card title="Instruksi Tugas">
-            <p>{{ $assignment->description ?: 'Tidak ada deskripsi tambahan.' }}</p>
+            <p>{{ $assignment->instructions ?: 'Tidak ada instruksi tambahan.' }}</p>
             <p><strong>Skor Maksimal:</strong> {{ $assignment->max_score }}</p>
             <p><strong>Izinkan Keterlambatan:</strong> {{ $assignment->allow_late ? 'Ya' : 'Tidak' }}</p>
         </x-card>
@@ -21,9 +24,9 @@
             @if ($submission)
                 <div class="mb-4">
                     <p><strong>Status:</strong></p>
-                    <x-badge :variant="$submission->grade ? 'success' : ($submission->is_late ? 'danger' : 'info')">
-                        {{ $submission->grade ? 'Sudah Dinilai' : ($submission->is_late ? 'Terkumpul Terlambat' : 'Terkumpul Tepat Waktu') }}
-                    </x-badge>
+                    <span class="status-indicator {{ $submission->grade ? 'status-indicator--done' : ($submission->is_late ? 'status-indicator--urgent' : 'status-indicator--soon') }}">
+                        {{ $submission->grade ? 'Dinilai' : ($submission->is_late ? 'Dikumpulkan terlambat' : 'Dikumpulkan tepat waktu') }}
+                    </span>
 
                     <div class="mt-3 form-stack">
                         <p class="muted">Berkas terunggah: <strong>{{ $submission->original_name }}</strong></p>

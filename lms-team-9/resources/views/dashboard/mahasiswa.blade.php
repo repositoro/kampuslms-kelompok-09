@@ -48,7 +48,7 @@
                             {{ !$submission ? 'Sisa '.$remaining->days.' hari '.$remaining->h.' jam' : ($submission->is_late ? 'Terkumpul terlambat' : 'Terkumpul tepat waktu') }}
                         </span>
                     </div>
-                    <a class="deadline-link" href="{{ route('dosen.assignments.show', $assignment) }}" aria-label="Lihat {{ $assignment->title }}">Lihat tugas</a>
+                    <a class="deadline-link" href="{{ route('mahasiswa.assignments.show', $assignment) }}" aria-label="Lihat {{ $assignment->title }}">Lihat tugas</a>
                 </article>
             @empty
                 <x-empty-state title="Tidak ada tugas aktif mendatang" />

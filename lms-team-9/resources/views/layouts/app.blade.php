@@ -8,7 +8,8 @@
 </head>
 <body>
     @auth
-        <div class="app-shell">
+        @php($showBottomNav = auth()->user()->role === 'mahasiswa' && request()->routeIs('dashboard', 'courses.index', 'tasks.index', 'mahasiswa.grades.index'))
+        <div class="app-shell {{ $showBottomNav ? 'has-bottom-nav' : '' }}">
             <aside class="sidebar" aria-label="Navigasi utama">
                 <x-logo :href="route('dashboard')" />
 
@@ -17,11 +18,13 @@
                 </nav>
 
                 <div class="sidebar-footer">
-                    <span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
-                    <span class="user-summary">
-                        <strong>{{ auth()->user()->name }}</strong>
-                        <span>{{ ucfirst(auth()->user()->role) }}</span>
-                    </span>
+                    <a class="sidebar-footer-link" href="{{ route('profile.show') }}">
+                        <span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                        <span class="user-summary">
+                            <strong>{{ auth()->user()->name }}</strong>
+                            <span>{{ ucfirst(auth()->user()->role) }}</span>
+                        </span>
+                    </a>
                 </div>
             </aside>
 
@@ -29,25 +32,48 @@
                 <header class="topbar">
                     <x-logo class="mobile-brand" :href="route('dashboard')" />
                     <div class="topbar-context">
-                        <p class="eyebrow">Portal pembelajaran</p>
+                        <p class="eyebrow">KampusLMS</p>
                         <p class="topbar-date">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
                     </div>
                     <div class="topbar-actions">
+                        <details class="quick-search">
+                            <summary aria-label="Cari mata kuliah">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                                    <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>
+                                </svg>
+                            </summary>
+                            <form action="{{ route('courses.index') }}" method="GET">
+                                <label class="sr-only" for="topbar-course-search">Cari mata kuliah</label>
+                                <input id="topbar-course-search" type="search" name="search" value="{{ request('search') }}" placeholder="Cari mata kuliah">
+                                <button type="submit">Cari</button>
+                            </form>
+                        </details>
                         @if (Route::has('notifications.index'))
                             <a class="notification-link" href="{{ route('notifications.index') }}" aria-label="Notifikasi">
                                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                                     <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                                 @if (isset($unreadNotificationsCount) && $unreadNotificationsCount > 0)
-                                    <span class="notification-count">{{ $unreadNotificationsCount }}</span>
+                                    <span class="notification-dot" aria-hidden="true"></span>
                                 @endif
                             </a>
                         @endif
-                        <span class="topbar-user">{{ auth()->user()->name }}</span>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button class="button button--secondary button--small" type="submit">Keluar</button>
-                        </form>
+                        <details class="topbar-profile">
+                            <summary>
+                                <span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                                <span class="user-summary">
+                                    <strong>{{ auth()->user()->name }}</strong>
+                                    <span>{{ ucfirst(auth()->user()->role) }}</span>
+                                </span>
+                            </summary>
+                            <div class="account-menu-panel">
+                                <a href="{{ route('profile.show') }}">Profil</a>
+                                <form action="{{ route('logout') }}" method="POST">
+                                    @csrf
+                                    <button class="button button--secondary button--small" type="submit">Keluar</button>
+                                </form>
+                            </div>
+                        </details>
                         <details class="mobile-account-menu">
                             <summary aria-label="Profil dan keluar">
                                 <span class="user-avatar" aria-hidden="true">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
@@ -57,6 +83,7 @@
                                     <strong>{{ auth()->user()->name }}</strong>
                                     <span>{{ ucfirst(auth()->user()->role) }}</span>
                                 </span>
+                                <a href="{{ route('profile.show') }}">Profil</a>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button class="button button--secondary button--small" type="submit">Keluar</button>
@@ -79,9 +106,11 @@
                     {{ $slot }}
                 </main>
                 <footer class="content"><span>KampusLMS · Sistem Pembelajaran Perkuliahan</span></footer>
-                <nav class="mobile-bottom-nav" aria-label="Navigasi bawah">
-                    @include('layouts.partials.navigation')
-                </nav>
+                @if ($showBottomNav)
+                    <nav class="mobile-bottom-nav" aria-label="Navigasi bawah">
+                        @include('layouts.partials.mobile-navigation')
+                    </nav>
+                @endif
             </div>
         </div>
         <script>
@@ -98,14 +127,12 @@
                     .then(res => res.ok ? res.json() : null)
                     .then(data => {
                         if (!data) return;
-                        let countBadge = notifLink.querySelector('.notification-count');
+                        let countBadge = notifLink.querySelector('.notification-dot');
                         if (data.count > 0) {
-                            if (countBadge) {
-                                countBadge.textContent = data.count;
-                            } else {
+                            if (!countBadge) {
                                 countBadge = document.createElement('span');
-                                countBadge.className = 'notification-count';
-                                countBadge.textContent = data.count;
+                                countBadge.className = 'notification-dot';
+                                countBadge.setAttribute('aria-hidden', 'true');
                                 notifLink.appendChild(countBadge);
                             }
                         } else if (countBadge) {

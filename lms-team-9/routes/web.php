@@ -18,7 +18,9 @@ use App\Http\Controllers\MaterialDownloadController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SubmissionDownloadController;
 use App\Http\Controllers\SubmissionPreviewController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Route Halaman Publik
@@ -49,6 +51,10 @@ Route::middleware(['auth'])->group(function () {
 
     // Dashboard Utama
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/profile', fn (Request $request) => view('profile.show', [
+        'user' => $request->user(),
+    ]))->name('profile.show');
     Route::get('/calendar', CalendarController::class)->name('calendar.index');
     Route::get('/calendar/export', CalendarExportController::class)->name('calendar.export');
     Route::get('/calendar/export/excel', CalendarExcelExportController::class)->name('calendar.export.excel');
