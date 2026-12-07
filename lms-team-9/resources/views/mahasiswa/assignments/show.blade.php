@@ -29,9 +29,11 @@
                         <p class="muted">Berkas terunggah: <strong>{{ $submission->original_name }}</strong></p>
                         <p class="muted">Waktu dikirim: {{ $submission->submitted_at->translatedFormat('d M Y, H:i') }}</p>
 
-                        {{-- Tombol Unduh Jawaban Saya --}}
                         @if ($submission->file_path)
-                            <div>
+                            <div class="cluster">
+                                <a href="{{ route('submissions.preview', $submission) }}" class="button button--primary button--small">
+                                    Pratinjau Jawaban Saya
+                                </a>
                                 <a href="{{ route('submissions.download', $submission) }}" class="button button--secondary button--small">
                                     Unduh Berkas Saya
                                 </a>
@@ -52,7 +54,7 @@
             @endif
 
             {{-- Formulir Unggah Berkas (Hanya jika belum mengumpulkan) --}}
-            @if (!$submission)
+            @if ($canSubmit)
                 <form action="{{ route('mahasiswa.assignments.submissions.store', $assignment) }}" method="POST" enctype="multipart/form-data" class="form-stack">
                     @csrf
 
@@ -64,12 +66,16 @@
                         <x-textarea id="note" name="note">{{ old('note') }}</x-textarea>
                     </x-form-field>
 
+                    @include('submissions.local-preview')
+
                     <div class="cluster mt-3">
                         <x-button>Kumpulkan Tugas</x-button>
                     </div>
                 </form>
-            @else
+            @elseif ($submission)
                 <p class="muted mt-3">✓ Tugas ini telah dikumpulkan dan tidak dapat dikumpulkan ulang.</p>
+            @else
+                <p class="muted mt-3">Batas waktu pengumpulan telah lewat; tugas ini tidak menerima pengumpulan terlambat.</p>
             @endif
         </x-card>
     </div>

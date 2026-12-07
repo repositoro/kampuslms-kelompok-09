@@ -3,6 +3,7 @@
 use App\Http\Controllers\AcademicEventController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CalendarExcelExportController;
 use App\Http\Controllers\CalendarExportController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Mahasiswa\SubmissionController;
 use App\Http\Controllers\MaterialDownloadController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SubmissionDownloadController;
+use App\Http\Controllers\SubmissionPreviewController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,11 +42,16 @@ Route::middleware(['auth'])->group(function () {
         ->name('materials.download');
     Route::get('/submissions/{submission}/download', SubmissionDownloadController::class)
         ->name('submissions.download');
+    Route::get('/submissions/{submission}/preview', [SubmissionPreviewController::class, 'show'])
+        ->name('submissions.preview');
+    Route::get('/submissions/{submission}/preview/file', [SubmissionPreviewController::class, 'file'])
+        ->name('submissions.preview.file');
 
     // Dashboard Utama
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/calendar', CalendarController::class)->name('calendar.index');
     Route::get('/calendar/export', CalendarExportController::class)->name('calendar.export');
+    Route::get('/calendar/export/excel', CalendarExcelExportController::class)->name('calendar.export.excel');
 
     // Notifikasi (Milestone M3 Langkah 4 & 5)
     Route::get('/notifications', [NotificationController::class, 'index'])

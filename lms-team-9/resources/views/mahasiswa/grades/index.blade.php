@@ -1,6 +1,6 @@
-<x-layout title="Nilai Saya">
-    <x-page-header title="Nilai Saya" subtitle="Nilai dan umpan balik dari mata kuliah yang Anda ikuti." />
-    <x-card title="Riwayat penilaian">
+<x-layout title="Lihat Nilai">
+    <x-page-header title="Lihat Nilai" subtitle="Nilai dan umpan balik dari mata kuliah yang Anda ikuti." />
+    <x-card title="Riwayat nilai">
         <x-table>
             <thead><tr><th>Mata kuliah</th><th>Tugas</th><th>Nilai</th><th>Umpan balik</th><th>Status</th></tr></thead>
             <tbody>

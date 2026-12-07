@@ -62,12 +62,13 @@
                     <dd>{{ $submission->note ?: '—' }}</dd>
                 </dl>
                 <div class="submission-download">
+                    <a class="button button--primary" href="{{ route('submissions.preview', $submission) }}">Pratinjau Jawaban Saya</a>
                     <a class="button button--secondary" href="{{ route('submissions.download', $submission) }}">Unduh berkas saya</a>
                 </div>
                 <p class="muted submission-note">Tugas sudah dikumpulkan dan tidak dapat dikumpulkan ulang.</p>
                 @if ($submission->grade)
                     <div class="grade-result">
-                        <h2>Hasil penilaian</h2>
+                        <h2>Nilai dan umpan balik</h2>
                         <p class="grade-score">{{ $submission->grade->score }} <span>/ {{ $assignment->max_score }}</span></p>
                         <p><strong>Umpan balik dosen:</strong> {{ $submission->grade->feedback ?: 'Belum ada umpan balik.' }}</p>
                     </div>
@@ -88,6 +89,7 @@
                     <x-form-field name="note" label="Catatan (opsional)">
                         <x-textarea id="note" name="note">{{ old('note') }}</x-textarea>
                     </x-form-field>
+                    @include('submissions.local-preview')
                     <x-button>Kumpulkan Tugas</x-button>
                 </form>
             @elseif (!$submission && $isPastDue && !$assignment->allow_late)
@@ -102,7 +104,7 @@
                 <x-empty-state title="Belum ada pengumpulan" />
             @else
                 <x-table>
-                    <thead><tr><th>Mahasiswa</th><th>Waktu kumpul</th><th>Status</th><th>Nilai</th><th>Unduh</th></tr></thead>
+                    <thead><tr><th>Mahasiswa</th><th>Waktu kumpul</th><th>Status</th><th>Nilai</th><th>Jawaban</th></tr></thead>
                     <tbody>
                         @foreach ($submissions as $studentSubmission)
                             <tr>
@@ -116,7 +118,10 @@
                                         <x-badge variant="warning">Belum dinilai</x-badge>
                                     @endif
                                 </td>
-                                <td data-label="Unduh"><a href="{{ route('submissions.download', $studentSubmission) }}">Unduh berkas</a></td>
+                                <td data-label="Jawaban">
+                                    <a href="{{ route('submissions.preview', $studentSubmission) }}">Pratinjau</a>
+                                    · <a href="{{ route('submissions.download', $studentSubmission) }}">Unduh</a>
+                                </td>
                             </tr>
                             @if (auth()->user()->role === 'dosen')
                                 <tr>

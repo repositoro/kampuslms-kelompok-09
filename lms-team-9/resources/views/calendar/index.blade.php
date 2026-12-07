@@ -1,6 +1,7 @@
 <x-layout title="Kalender Akademik">
     <x-page-header title="Kalender" subtitle="Tenggat tugas dan acara akademik dalam satu tampilan.">
         <x-slot:actions>
+            <a class="button button--primary" href="{{ route('calendar.export.excel', request()->query()) }}">Ekspor ke Excel</a>
             <a class="button button--secondary" href="{{ route('calendar.export') }}">Ekspor .ics</a>
             @if (auth()->user()->role === 'admin')
                 <a class="button button--primary" href="{{ route('admin.academic-events.create') }}">Acara baru</a>

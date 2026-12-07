@@ -29,7 +29,7 @@
     @if (auth()->user()->role === 'mahasiswa' && Route::has('mahasiswa.grades.index'))
         <a class="nav-link {{ request()->routeIs('mahasiswa.grades.*') ? 'is-active' : '' }}" href="{{ route('mahasiswa.grades.index') }}">
             <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5h14M7.5 17V11M12 17V5M16.5 17V8"/></svg>
-            <span>Nilai</span>
+            <span>Lihat Nilai</span>
         </a>
     @endif
     @if (Route::has('notifications.index'))

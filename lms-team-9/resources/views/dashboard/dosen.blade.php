@@ -1,5 +1,5 @@
 <x-layout title="Dashboard Dosen">
-    <x-page-header title="Dashboard" subtitle="Ringkasan mata kuliah dan penilaian Anda." />
+    <x-page-header title="Dashboard" subtitle="Ringkasan mata kuliah dan nilai tugas Anda." />
     <div class="stats-grid">
         <x-card>
             <p class="stat-label">Mata kuliah diampu</p>
